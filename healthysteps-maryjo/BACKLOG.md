@@ -1,20 +1,37 @@
 # Healthy Steps demo — backlog
 
-## Where we are (handoff, 2026-11-23)
-- Page lives at `public/healthysteps/` and will serve at https://demos.parnellprojects.com/healthysteps/
-  once Bill pushes and does the one-time Cloudflare setup (see repo README).
-- Photos are from her current site; the "Recent photos" section is the slot for Facebook photos.
-- Checked at 375px with headless Chrome in a 375px iframe (2026-11-24). Chrome extension still not connected.
-- Next task: top unchecked item.
+## Where we are (handoff, 2026-11-25)
+- **Live:** https://demos.parnellprojects.com/healthysteps/ (Bill confirmed it works).
+  Source is `public/healthysteps/` at the repo root; pushing `main` redeploys it.
+- **Waiting on Bill / Mary Jo:**
+  - Phone/email anti-scrape decision (see Phase 2 below). Bill hasn't answered yet.
+  - Facebook photos: still need her to send them, or connect the Chrome extension.
+  - Open questions in BRIEF.md (which email, online payment, current class days).
+- **Nothing to push** beyond today's docs commit.
+- **Next task:** top unchecked item in Phase 2, once Bill picks an option.
 
 ## Phase 1: Demo
 - [x] Pull copy, classes, testimonials, photos from healthysteps-maryjo.com
 - [x] Build and publish the one-pager (no newsletter, no blog)
 - [x] Check at 375px (fixed stretched photos; everything else fits)
 - [x] Move to `public/healthysteps/` for demos.parnellprojects.com
-- [ ] Bill: push + Cloudflare setup, then confirm the live URL on the iPhone
-- [ ] Swap gallery (and maybe hero) for recent Facebook photos once we have them
+- [x] Bill: push + Cloudflare setup; live URL confirmed working (2026-11-25)
 - [ ] Bill/Mary Jo review → cosmetic iteration; answer open questions in BRIEF.md
+
+## Phase 2: Contact details and real photos
+- [ ] **Decide (Bill/Mary Jo): protect the phone number and email from scrapers?** Mary Jo worries the
+  listed number invites spam. Advice given 2026-11-25: the number is already public (old site footer
+  `tel:` link, contact page, CARD/Enloe materials), and most spam calls come from data brokers and
+  robo-dialers, not site scraping. Her older students call to sign up, so keep it visible. Options:
+  1. *Recommended:* JS assembles the number and email at load (no plain digits or address in the HTML).
+     Looks and taps the same; stops cheap scrapers, not headless browsers. ~15 min, free.
+  2. "Show phone number" button. Bots rarely click, but adds a step for older users.
+  3. Google Voice number forwarding to her cell. Strongest (spam filtering, swappable), but she sets
+     it up and her current number is already in CARD/Enloe materials.
+  Rejected: number as an image (no tap-to-call, not accessible); contact form (bots, no backend).
+- [ ] If option 1: apply it to every `tel:`/`mailto:` for her number and email in `public/healthysteps/index.html`
+  (header, class cards, contact cards). Leave Enloe's 530-332-3856 alone; it's theirs.
+- [ ] Swap gallery (and maybe hero) for recent Facebook photos once we have them
 
 ## Facebook photo options
 1. **She sends them** (text/email/shared Google Photos album). Fastest, best quality, no tech. Recommended for the demo.
@@ -22,5 +39,6 @@
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-11-25**: Site confirmed live at demos.parnellprojects.com. Discussed phone-spam concern; options written into Phase 2, decision pending.
 - **2026-11-24**: Moved page to `public/healthysteps/`, made it a standalone HTML doc, fixed photos stretching tall on phones (`height:auto`). Photos now committed.
 - **2026-11-23**: Scraped site, built and published v1. Facebook blocks scripted fetches (HTTP 400), Chrome extension not connected, so FB photos are pending.

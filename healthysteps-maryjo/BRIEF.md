@@ -5,7 +5,7 @@ A one-page redesign demo for **Mary Jo Brown's Healthy Steps** (gentle therapeut
 exercise to music, Chico CA + Zoom). Current site: https://healthysteps-maryjo.com
 (WordPress/Genesis, built by Studio Nine Design). Facebook: https://www.facebook.com/healthystepswithmjb
 
-Public demo URL (once Bill pushes and Cloudflare is set up): **https://demos.parnellprojects.com/healthysteps/**
+Public demo URL (live since 2026-11-24): **https://demos.parnellprojects.com/healthysteps/**
 Source: `../public/healthysteps/index.html` + `img/`. That file is the source of truth.
 The earlier Claude artifact (https://claude.ai/artifact/2vBNg5istCQUc7pewxpqFa) is a v1
 snapshot and has the stretched-photo bug fixed on 2026-11-24; don't share it.
@@ -23,6 +23,7 @@ snapshot and has the stretched-photo bug fixed on 2026-11-24; don't share it.
 - Copy is lightly rewritten from her own pages in plain, short sentences.
 
 ## Open questions (ask Bill / Mary Jo)
+- **Phone/email scraping** — Mary Jo worries the listed number invites spam. Options and advice in BACKLOG.md Phase 2.
 - **Facebook photos** — how do we get them? See options in BACKLOG.md.
 - **Two emails** on her site: `healthystepswithmjb@gmail.com` (class pages) and
   `mjbrown3355@gmail.com` (footer icon). Demo uses the first. Which is canonical?
