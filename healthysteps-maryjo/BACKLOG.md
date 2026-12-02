@@ -1,14 +1,22 @@
 # Healthy Steps demo — backlog
 
-## Where we are (handoff, 2026-11-25)
-- **Live:** https://demos.parnellprojects.com/healthysteps/ (Bill confirmed it works).
-  Source is `public/healthysteps/` at the repo root; pushing `main` redeploys it.
-- **Waiting on Bill / Mary Jo:**
-  - Phone/email anti-scrape decision (see Phase 2 below). Bill hasn't answered yet.
-  - Facebook photos: still need her to send them, or connect the Chrome extension.
-  - Open questions in BRIEF.md (which email, online payment, current class days).
-- **Nothing to push** beyond today's docs commit.
-- **Next task:** top unchecked item in Phase 2, once Bill picks an option.
+## Where we are (handoff, 2026-12-01)
+- **Live:** https://demos.parnellprojects.com/healthysteps/ (the one-pager, unchanged today).
+- **New, not pushed yet:** the editing-screens mockup at `public/healthysteps/edit/`
+  (commits `e55e758`, `6d81677`). It's a static practice copy. Edits are saved in the viewer's own
+  browser, never on the server. Code-reviewed and all findings fixed. Checked at 375px in headless
+  Chrome; Bill hasn't looked at it on his phone yet.
+- **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
+  run (see PLAYBOOK.md → "Verifying without the Chrome extension").
+- **Bill's side:**
+  1. Push `main`. That deploys /healthysteps/edit/ through the Cloudflare Worker.
+  2. Open https://demos.parnellprojects.com/healthysteps/edit/ on the iPhone and tap through it.
+  3. Send it to Mary Jo: "practice copy, change anything, your site won't change."
+  4. Still open from before: the phone/email anti-scrape decision (Phase 2), Facebook photos, BRIEF.md questions.
+- **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
+- **Next task:** Phase 3, once Mary Jo has replied about the mockup. Bill decides between Django+Railway
+  (she edits it herself) and keeping it static (Bill makes the changes), and sets a price against her
+  current $200/quarter. If Django: `/brainstorm` the data model first.
 
 ## Phase 1: Demo
 - [x] Pull copy, classes, testimonials, photos from healthysteps-maryjo.com
