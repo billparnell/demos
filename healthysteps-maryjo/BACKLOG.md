@@ -34,7 +34,7 @@
 - [ ] Swap gallery (and maybe hero) for recent Facebook photos once we have them
 
 ## Phase 3: Let Mary Jo edit her own site
-Her WordPress maintenance contract is in `reference/`; the item-by-item replacement is in DESIGN.md.
+Her WordPress maintenance contract is in `reference/` (local only, gitignored); the item-by-item replacement is in DESIGN.md.
 - [x] Mock up the editing screens: `public/healthysteps/edit/` (2026-12-01)
 - [ ] Bill: push, then send Mary Jo https://demos.parnellprojects.com/healthysteps/edit/ (tell her it's a
   practice copy: she can tap around and change anything, and her site won't change)
@@ -51,7 +51,7 @@ Her WordPress maintenance contract is in `reference/`; the item-by-item replacem
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
-- **2026-12-01**: Got Mary Jo's old vendor contract (Studio Nine, $200/quarter WordPress upkeep). Saved it to `reference/` and listed what replaces each item in DESIGN.md. Built the editing screens mockup at `public/healthysteps/edit/` (classes and dates, notice, photos, quotes, contact). Checked at 375px in headless Chrome because the Chrome extension wasn't connected.
+- **2026-12-01**: Got Mary Jo's old vendor contract (Studio Nine, $200/quarter WordPress upkeep). Saved it to `reference/` and listed what replaces each item in DESIGN.md. Built the editing screens mockup at `public/healthysteps/edit/` (classes and dates, notice, photos, quotes, contact). Checked at 375px in headless Chrome because the Chrome extension wasn't connected. Then ran `/code-review` and fixed all 10 findings: sample dates now come from today's date, Undo for photo removal, quote edits thrown away on Cancel, messages when storage is full or a photo can't be opened, the sign-in screen shows the email she typed, 56px taps and 18px text, no inline styles. The contract PDF was taken out of git before any push.
 - **2026-11-25**: Site confirmed live at demos.parnellprojects.com. Discussed phone-spam concern; options written into Phase 2, decision pending.
 - **2026-11-24**: Moved page to `public/healthysteps/`, made it a standalone HTML doc, fixed photos stretching tall on phones (`height:auto`). Photos now committed.
 - **2026-11-23**: Scraped site, built and published v1. Facebook blocks scripted fetches (HTTP 400), Chrome extension not connected, so FB photos are pending.

@@ -45,16 +45,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .muted { color: var(--muted); }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 
-.demo-strip { background: var(--teal); color: var(--teal-ink); font-size: 16px; text-align: center; }
-.demo-strip .wrap { padding-block: 10px; }
-.demo-strip button { font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0 0 0 6px; min-height: 44px; }
+.demo-strip { background: var(--teal); color: var(--teal-ink); font-size: 18px; text-align: center; }
+.demo-strip .wrap { padding-block: 4px; }
+.demo-strip button { font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0 0 0 6px; min-height: 56px; }
 
 .top { border-bottom: 1px solid var(--line); background: var(--card); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 20px; min-height: 56px; }
 .brand-mark { width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: var(--teal-ink); display: grid; place-items: center; flex: none; }
-.top-links { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 17px; }
-.top-links a, .top-links button { min-height: 48px; display: inline-flex; align-items: center; }
+.top-links { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 18px; }
+.top-links a, .top-links button { min-height: 56px; display: inline-flex; align-items: center; }
+.top-links .btn-quiet { padding: 0; }
 
 main { padding-block: 28px 64px; }
 .crumb { display: inline-flex; align-items: center; min-height: 56px; font-size: 18px; font-weight: 600; text-decoration: none; }
@@ -82,7 +83,8 @@ main { padding-block: 28px 64px; }
 a.card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--ink); }
 a.card:hover { border-color: var(--teal); }
 .card .go { margin-top: auto; padding-top: 6px; color: var(--teal); font-weight: 600; }
-.card .note { color: var(--muted); font-size: 17px; }
+.card .note { color: var(--muted); font-size: 18px; }
+fieldset.card { margin: 0; }
 
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); }
@@ -93,7 +95,7 @@ a.card:hover { border-color: var(--teal); }
 /* Forms: label above field, big fields */
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label, .field .label { font-weight: 600; }
-.hint { font-size: 16px; color: var(--muted); }
+.hint { font-size: 18px; color: var(--muted); }
 input[type=text], input[type=email], input[type=tel], input[type=url], input[type=date], textarea, select {
   font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 14px;
   min-height: 56px; padding: 10px 14px; width: 100%; }
@@ -106,7 +108,7 @@ input[type=date] { max-width: 230px; }
 .date-row input[type=date] { flex: 1 1 180px; }
 
 .saved { background: var(--ok-bg); color: var(--ok-ink); border-radius: 14px; padding: 14px 18px; font-weight: 600; }
-.preview-label { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--rose); }
+.preview-label { font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--rose); }
 
 /* The site's class card, for the preview */
 .site-card { display: flex; flex-direction: column; gap: 12px; background: var(--band); }
@@ -122,7 +124,8 @@ input[type=date] { max-width: 230px; }
 .photo { display: flex; flex-direction: column; gap: 6px; }
 .photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
 .photo .btns { gap: 0; justify-content: space-between; }
-.photo .btn-quiet { padding: 0 6px; font-size: 16px; }
+.photo .btn-quiet { padding: 0 6px; font-size: 18px; }
+.saved .btn-quiet { min-height: 56px; color: inherit; padding: 0 0 0 8px; font-size: inherit; }
 .file-btn { position: relative; overflow: hidden; }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
@@ -136,7 +139,7 @@ input[type=date] { max-width: 230px; }
     <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">♥</span>Edit my site</a>
     <div class="top-links">
       <a href="../" target="_blank" rel="noopener">See my website ↗</a>
-      <button type="button" class="btn-quiet" id="logout" style="padding:0">Sign out</button>
+      <button type="button" class="btn-quiet" id="logout">Sign out</button>
     </div>
   </div>
 </header>
@@ -146,18 +149,25 @@ input[type=date] { max-width: 230px; }
 (function () {
   "use strict";
   var KEY = "hs-edit-demo-v1";
+  /* Sample dates are worked out from today, so the practice copy always shows dates in the future
+     on the right weekdays. dow: 0 = Sunday ... 6 = Saturday. */
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function nextDow(dow, minDaysAhead) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + minDaysAhead); while (d.getDay() !== dow) d.setDate(d.getDate() + 1); return d; }
+  function plusDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  var breakMon = nextDow(1, 7), firstSat = nextDow(6, 1);
   var DEFAULTS = {
-    notice: { on: true, text: "No classes Thanksgiving week. See you Tuesday, December 2!", until: "2026-12-01" },
+    notice: { on: true, until: iso(plusDays(breakMon, 4)),
+      text: "No classes the week of " + breakMon.toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ". See you the week after!" },
     classes: [
       { id: "zoom", name: "Healthy Steps on Zoom", place: "On Zoom", where: "From your own living room",
         when: "Tuesday & Thursday, 8:30–9:30 am", cost: "$12 drop-in or $50 a month", dates: [], show: true },
       { id: "move-feel", name: "Move and Feel Better", place: "In Chico", where: "Lakeside Pavilion, 2565 California Park Dr",
-        when: "Tuesday & Thursday, 10:15–11:15 am", cost: "$64 for 4 weeks (8 classes)", dates: ["2027-01-06"], show: true,
+        when: "Tuesday & Thursday, 10:15–11:15 am", cost: "$64 for 4 weeks (8 classes)", dates: [iso(nextDow(2, 21))], show: true,
         datesLabel: "Next session starts" },
       { id: "thrive", name: "Move and Thrive", place: "In Chico", where: "Enloe Cancer Center, 265 Cohasset Rd",
         when: "Mondays 4:00 pm, Wednesdays 2:30 pm", cost: "No cost", dates: [], show: true },
       { id: "beat", name: "Balance with a Beat", place: "In Chico", where: "Westmont Senior Living, 2750 Sierra Sunrise Terrace",
-        when: "A few times a month", cost: "Free, just show up", dates: ["2026-12-05", "2026-12-12", "2026-12-19"], show: true,
+        when: "A few times a month", cost: "Free, just show up", dates: [iso(firstSat), iso(plusDays(firstSat, 7)), iso(plusDays(firstSat, 14))], show: true,
         datesLabel: "Next dates" }
     ],
     photos: [
@@ -179,12 +189,15 @@ input[type=date] { max-width: 230px; }
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function load() { try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return clone(DEFAULTS); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; } }
   function signedIn() { try { return sessionStorage.getItem(KEY + "-in") === "1"; } catch (e) { return memIn; } }
   function setIn(v) { memIn = v; try { v ? sessionStorage.setItem(KEY + "-in", "1") : sessionStorage.removeItem(KEY + "-in"); } catch (e) {} }
   var memIn = false;
   var state = load();
   var flash = "";
+  var undo = null;        // { photo, index } after a photo is removed, so the message can offer Undo
+  var draftQuotes = null; // unsaved quote edits; dropped when she leaves the screen without saving
+  var signinEmail = "";
 
   var app = document.getElementById("app");
   var top = document.getElementById("top");
@@ -193,7 +206,11 @@ input[type=date] { max-width: 230px; }
   function nice(iso) { var p = iso.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
   function upcoming(c) { var t = today(); return (c.dates || []).filter(function (d) { return d && d >= t; }).sort(); }
   function noticeLive() { return state.notice.on && state.notice.text.trim() && (!state.notice.until || state.notice.until >= today()); }
-  function flashHTML() { var h = flash ? '<p class="saved" role="status">' + esc(flash) + "</p>" : ""; flash = ""; return h; }
+  function flashHTML() {
+    var h = flash ? '<p class="saved" role="status">' + esc(flash) +
+      (undo ? '<button type="button" class="btn-quiet" data-act="undo-photo">Undo</button>' : "") + "</p>" : "";
+    flash = ""; return h;
+  }
   function back(href, label) { return '<a class="crumb" href="' + href + '">' + esc(label) + "</a>"; }
   function go(hash, msg) { if (msg) flash = msg; if (location.hash === hash) render(); else location.hash = hash; }
 
@@ -209,7 +226,7 @@ input[type=date] { max-width: 230px; }
   function sent() {
     return '<div class="login stack">' +
       "<h1>Check your email</h1>" +
-      '<p>We sent a sign-in link to <strong>' + esc(state.contact.email) + "</strong>. Tap the link in that email and you’ll land on your editing page.</p>" +
+      '<p>We sent a sign-in link to <strong>' + esc(signinEmail) + "</strong>. Tap the link in that email and you’ll land on your editing page.</p>" +
       '<p class="hint">In this practice copy there’s no real email. Tap the button below instead.</p>' +
       '<button class="btn btn-sun btn-block" type="button" data-act="in">Pretend I tapped the link</button>' +
       "</div>";
@@ -318,8 +335,8 @@ input[type=date] { max-width: 230px; }
   }
 
   function words() {
-    var rows = state.quotes.map(function (q, i) {
-      return '<fieldset class="card stack" style="margin:0">' +
+    var rows = (draftQuotes || state.quotes).map(function (q, i) {
+      return '<fieldset class="card stack">' +
         '<div class="field"><label for="q' + i + '">What they said</label><textarea id="q' + i + '" name="text">' + esc(q.text) + "</textarea></div>" +
         '<div class="field"><label for="w' + i + '">Who said it</label><input id="w' + i + '" type="text" name="who" value="' + esc(q.who) + '"></div>' +
         '<div><button type="button" class="btn-quiet btn-danger" data-act="quote-del" data-i="' + i + '">Remove this quote</button></div></fieldset>';
@@ -361,7 +378,7 @@ input[type=date] { max-width: 230px; }
     if (f.dataset.kind === "class") { var c = state.classes.find(function (x) { return x.id === f.dataset.id; }); p.innerHTML = siteCard(readClass(f, c)); }
     if (f.dataset.kind === "notice") p.innerHTML = noticePreview(f);
   }
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", function () { draftQuotes = null; undo = null; render(); });
   app.addEventListener("input", updatePreview);
   app.addEventListener("change", function (e) {
     updatePreview();
@@ -377,14 +394,19 @@ input[type=date] { max-width: 230px; }
   app.addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]"); if (!b) return;
     var act = b.dataset.act, i = +b.dataset.i, f = document.getElementById("f");
-    if (act === "send") { stage = "sent"; render(); }
+    if (act === "send") {
+      signinEmail = document.getElementById("em").value.trim();
+      if (!signinEmail) { document.getElementById("em").focus(); return; }
+      stage = "sent"; render();
+    }
     if (act === "in") { setIn(true); go("#/"); }
     if (act === "add-date") { var d = document.getElementById("dates"); d.insertAdjacentHTML("beforeend", dateRow("")); d.lastElementChild.querySelector("input").focus(); }
     if (act === "del-date") { b.closest(".date-row").remove(); updatePreview(); }
-    if (act === "photo-del") { state.photos.splice(i, 1); save(); go("#/photos", "Photo removed."); }
-    if (act === "photo-up") { var p = state.photos.splice(i, 1)[0]; state.photos.splice(i - 1, 0, p); save(); render(); }
-    if (act === "quote-del") { state.quotes = readQuotes(f); state.quotes.splice(i, 1); render(); }
-    if (act === "quote-add") { state.quotes = readQuotes(f); state.quotes.push({ text: "", who: "" }); render(); var t = app.querySelectorAll("fieldset textarea"); t[t.length - 1].focus(); }
+    if (act === "photo-del") { undo = { photo: state.photos.splice(i, 1)[0], index: i }; save(); go("#/photos", "Photo removed."); }
+    if (act === "undo-photo" && undo) { state.photos.splice(undo.index, 0, undo.photo); undo = null; save(); go("#/photos", "Photo put back."); }
+    if (act === "photo-up") { var p = state.photos.splice(i, 1)[0]; state.photos.splice(i - 1, 0, p); undo = null; save(); render(); }
+    if (act === "quote-del") { draftQuotes = readQuotes(f); draftQuotes.splice(i, 1); render(); }
+    if (act === "quote-add") { draftQuotes = readQuotes(f); draftQuotes.push({ text: "", who: "" }); render(); var t = app.querySelectorAll("fieldset textarea"); t[t.length - 1].focus(); }
   });
 
   app.addEventListener("submit", function (e) {
@@ -396,25 +418,36 @@ input[type=date] { max-width: 230px; }
       go("#/classes", "Saved. “" + state.classes[idx].name + "” is updated on your website.");
     }
     if (k === "notice") { state.notice = { on: f.on.checked, text: f.text.value.trim(), until: f.until.value }; save(); go("#/", noticeLive() ? "Saved. Your notice is up." : "Saved. No notice is showing."); }
-    if (k === "words") { state.quotes = readQuotes(f).filter(function (q) { return q.text; }); save(); go("#/", "Saved your quotes."); }
+    if (k === "words") { state.quotes = readQuotes(f).filter(function (q) { return q.text; }); draftQuotes = null; save(); go("#/", "Saved your quotes."); }
     if (k === "contact") { state.contact = { phone: f.phone.value.trim(), email: f.email.value.trim(), facebook: f.facebook.value.trim() }; save(); go("#/", "Saved your contact details."); }
   });
 
-  /* New photos are shrunk in the browser so the practice copy can keep them. */
+  /* New photos are shrunk in the browser so the practice copy can keep them. Browser storage holds
+     only a few MB, so if a photo doesn't fit we take it back out and say so rather than pretend. */
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
   function addPhotos(files) {
-    var list = Array.prototype.slice.call(files || []), left = list.length;
+    var list = Array.prototype.slice.call(files || []), left = list.length, added = 0, broken = 0, full = 0;
     if (!left) return;
+    undo = null;
+    function done() {
+      if (--left) return;
+      var msg = added ? (added === 1 ? "Photo added." : plural(added, "photo") + " added.") : "";
+      if (broken) msg += " " + plural(broken, "photo") + " couldn’t be opened. Try a JPEG or a screenshot of it.";
+      if (full) msg += " This practice copy is full, so " + (full === 1 ? "that photo wasn’t" : plural(full, "photo") + " weren’t") + " kept. Your real site won’t have this limit.";
+      go("#/photos", msg.trim());
+    }
     list.forEach(function (file) {
       var img = new Image(), url = URL.createObjectURL(file);
       img.onload = function () {
-        var s = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        var s = Math.min(1, 700 / Math.max(img.width, img.height)), c = document.createElement("canvas");
         c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        state.photos.unshift({ src: c.toDataURL("image/jpeg", 0.8), alt: file.name.replace(/\.[^.]+$/, "") });
+        state.photos.unshift({ src: c.toDataURL("image/jpeg", 0.7), alt: file.name.replace(/\.[^.]+$/, "") });
+        if (save()) added++; else { state.photos.shift(); full++; }
         URL.revokeObjectURL(url);
-        if (--left === 0) { save(); go("#/photos", list.length === 1 ? "Photo added." : list.length + " photos added."); }
+        done();
       };
-      img.onerror = function () { URL.revokeObjectURL(url); if (--left === 0) { save(); render(); } };
+      img.onerror = function () { URL.revokeObjectURL(url); broken++; done(); };
       img.src = url;
     });
   }

@@ -31,8 +31,9 @@ Demo strip → header (name + call) → hero → Classes (4 cards) → What is H
 Meet Mary Jo → Kind words (4 quotes) → Recent photos (Facebook slot) → Contact (teal) → footer
 
 ## Old vendor contract (what a replacement has to cover)
-Source: `reference/old-vendor-contract.pdf` (scan Bill received 2026-12-01). Kept outside
-`public/` on purpose: it has the vendor's contact details and must never be served.
+Source: `reference/old-vendor-contract.pdf` (scan Bill received 2026-12-01). **Local only:**
+`healthysteps-maryjo/reference/` is gitignored, so the file is never committed or served. It has the
+vendor's contact details and pricing. A fresh clone won't have it; ask Bill for the scan.
 
 **Studio Nine Design (Phyllis Orzalli), "Peace of Mind WordPress Maintenance Program".**
 **$200 a quarter** ($800/yr), billed as a discount off her **$85/hr** rate. Design work not included.
@@ -67,5 +68,11 @@ of cards, plain lists, one form per thing), not on Django admin.
 - **Photos:** add from phone (shrunk in the browser), remove, move up. Order sets the order on the site.
 - **Kind words:** edit, add or remove quotes. **Phone and email:** the three contact values.
 - Same tokens, button, pill and card families as the site. Checked at 375px in headless Chrome:
-  no sideways scroll, every tap target ≥44px, no console errors.
+  no sideways scroll, every tap target ≥56px, body and hint text ≥18px, no console errors. Pill (15px),
+  eyebrow (16px) and card labels (17px) deliberately match the live site's sizes.
+- Sample dates (the notice week, Move and Feel Better's next Tuesday start, three Saturdays for Balance
+  with a Beat) are worked out from today's date, so the demo never goes stale or names a wrong weekday.
+- Built so a careless tap can't lose work: removing a photo offers Undo; quote edits are thrown away
+  on Cancel; if browser storage fills up, or a photo can't be opened, the page says so instead of
+  showing a false "added".
 - Not mocked up: the class description text, the bio, and the hero photo. Those rarely change; Bill edits them.
