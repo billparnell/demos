@@ -68,8 +68,9 @@ of cards, plain lists, one form per thing), not on Django admin.
 - **Classes and dates:** for each class: name, regular days/times (free text), a list of specific
   dates (add/remove; past dates drop off by themselves), where, cost, and a show/hide switch. A live
   "How it will look" card underneath. This is the main thing she'll use.
-- **Notice at the top:** one line of text, a "take it down after" date, and an on/off switch.
-  For holidays and cancellations.
+- **Notice at the top:** one line of text, a "take it down after" date, an on/off switch, and a
+  **"No classes that week"** switch. With that ticked, the preview lists exactly which Zoom classes come off
+  the schedule (for example "Tue, Dec 15 · Thu, Dec 17"). For holidays and cancellations.
 - **Photos:** add from phone (shrunk in the browser), remove, move up. Order sets the order on the site.
 - **Kind words:** edit, add or remove quotes. **Phone and email:** the three contact values.
 - Same tokens, button, pill and card families as the site. Checked at 375px in headless Chrome:
@@ -85,8 +86,11 @@ of cards, plain lists, one form per thing), not on Django admin.
 ## Class schedule (one-pager, built 2026-12-02)
 - Reads the editor's saved data via `schedule.js` (falls back to defaults), so editing a class in
   `edit/` changes the schedule. Hidden classes (`show:false`) are left out.
-- **Zoom:** the next 6 Tue/Thu dates are generated (not stored; Zoom has `dates: []`). Today counts
-  until 8:30 am. Dates in the 7 days ending on a live notice's `until` are skipped (the break week).
+- **Zoom:** the next 6 Tue/Thu dates are generated (not stored; Zoom has `dates: []`). "Today" and the
+  8:30 am cutoff use **Pacific time** (`pacificNow()`), not the visitor's clock. **A week off is explicit:** only
+  a live notice with **"No classes that week"** ticked (`notice.noClasses`) removes the Zoom dates in the
+  7 days ending on its take-down date. Other notices never remove classes. (Before the 2026-12-02 code
+  review, any dated notice did, which would have hidden real classes.)
   Each date has a marigold **Join** → `join/?date=YYYY-MM-DD`; one **Join every class, $50 a month** →
   `join/?plan=monthly`. Limitation: the Tue/Thu 8:30 pattern is hard-coded (`ZOOM_TIME`), so editing the
   Zoom class's "when" text in the editor doesn't move the generated dates.
@@ -115,7 +119,8 @@ strip says no money changes hands and no email is sent. Two screens:
    outlined, focus moves to the box, and what she typed is kept.
 2. **You're in!:** class, when (date or "Every Tuesday and Thursday"), paid; "We emailed your Zoom link
    to <email>. Check your inbox (and spam)." Monthly students also get "same link for every class." Her
-   phone for help, then "Back to the website".
+   phone for help, then "Back to the website". The summary labels are 18px (the site's class-card labels
+   stay at 17px).
 - If the Zoom class is hidden in the editor, the page says sign-up isn't open and to call her.
 - Phone links inside sentences (`a.tel`) get a 56px tap height and don't wrap.
 - Checked at 375px in headless Chrome, light and dark: no sideways scroll, no console errors, both

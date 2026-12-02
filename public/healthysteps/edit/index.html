@@ -275,13 +275,24 @@ input[type=date] { max-width: 230px; }
       '<div class="field"><label for="i-text">What should it say?</label><textarea id="i-text" name="text" maxlength="160">' + esc(n.text) + "</textarea></div>" +
       '<div class="field"><label for="i-until">Take it down after</label><span class="hint">Leave empty to keep it up until you turn it off.</span><input id="i-until" type="date" name="until" value="' + esc(n.until) + '"></div>' +
       '<label class="toggle"><input type="checkbox" name="on"' + (n.on ? " checked" : "") + "> Show this notice</label>" +
+      '<div class="field"><label class="toggle"><input type="checkbox" name="noClasses"' + (n.noClasses ? " checked" : "") + "> No classes that week</label>" +
+      '<span class="hint">Tick this for a holiday or week off. Zoom classes in the week up to the take-down date come off the schedule.</span></div>' +
       '<div class="btns"><button class="btn btn-sun" type="submit">Save notice</button><a class="btn-quiet" href="#/">Cancel</a></div>' +
       '<div class="stack"><span class="preview-label">How it will look</span><div id="preview"></div></div>' +
       "</form>";
   }
   function noticePreview(f) {
     var on = f.on.checked && f.text.value.trim() && (!f.until.value || f.until.value >= today());
-    return on ? '<p class="notice-preview">' + esc(f.text.value) + "</p>" : '<p class="muted">Nothing will show. (It’s turned off, empty, or past its date.)</p>';
+    var bar = on ? '<p class="notice-preview">' + esc(f.text.value) + "</p>" : '<p class="muted">Nothing will show. (It’s turned off, empty, or past its date.)</p>';
+    return bar + (on ? breakNote(f) : "");
+  }
+  /* Spell out which Zoom classes a week off removes, so there's no guessing. */
+  function breakNote(f) {
+    if (!f.noClasses.checked) return "";
+    if (!f.until.value) return '<p class="hint">Pick a take-down date so we know which week has no classes.</p>';
+    var n = { noClasses: true, until: f.until.value }, gone = [], d = D.parse(f.until.value), t = D.today();
+    for (var i = 0; i < 7; i++) { var s = D.iso(d), w = d.getDay(); if ((w === 2 || w === 4) && s >= t && D.breakCovers(n, s)) gone.unshift(s); d.setDate(d.getDate() - 1); }
+    return '<p class="hint">' + (gone.length ? "Zoom classes taken off the schedule: " + gone.map(nice).join(" · ") : "No Zoom classes fall in that week.") + "</p>";
   }
 
   function photos() {
@@ -380,7 +391,7 @@ input[type=date] { max-width: 230px; }
       state.classes[idx] = readClass(f, state.classes[idx]); save();
       go("#/classes", "Saved. “" + state.classes[idx].name + "” is updated on your website.");
     }
-    if (k === "notice") { state.notice = { on: f.on.checked, text: f.text.value.trim(), until: f.until.value }; save(); go("#/", noticeLive() ? "Saved. Your notice is up." : "Saved. No notice is showing."); }
+    if (k === "notice") { state.notice = { on: f.on.checked, noClasses: f.noClasses.checked, text: f.text.value.trim(), until: f.until.value }; save(); go("#/", noticeLive() ? "Saved. Your notice is up." : "Saved. No notice is showing."); }
     if (k === "words") { state.quotes = readQuotes(f).filter(function (q) { return q.text; }); draftQuotes = null; save(); go("#/", "Saved your quotes."); }
     if (k === "contact") { state.contact = { phone: f.phone.value.trim(), email: f.email.value.trim(), facebook: f.facebook.value.trim() }; save(); go("#/", "Saved your contact details."); }
   });

@@ -12,14 +12,21 @@
   function parse(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
   function nextDow(dow, minDaysAhead) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + minDaysAhead); while (d.getDay() !== dow) d.setDate(d.getDate() + 1); return d; }
   function plusDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
-  function today() { return iso(new Date()); }
+  /* Classes run on Pacific time, so "today" and the 8:30 cutoff use Chico's clock, not the visitor's. */
+  function pacificNow() {
+    var p = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return { date: p.year + "-" + p.month + "-" + p.day, minutes: (+p.hour % 24) * 60 + (+p.minute) };
+  }
+  function today() { return pacificNow().date; }
   function nice(s) { return parse(s).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   function defaults() {
     var breakMon = nextDow(1, 7), firstSat = nextDow(6, 1);
     return {
-      notice: { on: true, until: iso(plusDays(breakMon, 4)),
+      notice: { on: true, noClasses: true, until: iso(plusDays(breakMon, 4)),
         text: "No classes the week of " + breakMon.toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ". See you the week after!" },
       classes: [
         { id: "zoom", name: "Healthy Steps on Zoom", place: "On Zoom", where: "From your own living room",
@@ -58,21 +65,22 @@
 
   function noticeLive(st) { var n = st.notice; return !!(n && n.on && String(n.text || "").trim() && (!n.until || n.until >= today())); }
 
-  /* Dates the notice covers: the week (7 days) ending on notice.until, only while the notice is up. */
-  function onBreak(st, day) {
-    if (!noticeLive(st) || !st.notice.until) return false;
-    return day <= st.notice.until && day > iso(plusDays(parse(st.notice.until), -7));
+  /* A week off: only when Mary Jo ticks "No classes that week" on a live notice. Then the 7 days
+     ending on the take-down date come off the Zoom schedule. Other notices never remove classes. */
+  function onBreak(st, day) { return breakCovers(st.notice, day) && noticeLive(st); }
+  function breakCovers(n, day) {
+    if (!n || !n.noClasses || !n.until) return false;
+    return day <= n.until && day > iso(plusDays(parse(n.until), -7));
   }
 
   /* Specific dates an in-person class has, from today on. */
   function upcoming(c) { var t = today(); return (c.dates || []).filter(function (d) { return d && d >= t; }).sort(); }
 
   /* The Zoom class is a standing Tue & Thu 8:30 am pattern, so its dates are generated, not stored.
-     Today counts until class starts at 8:30. Break-week dates are skipped. */
+     Today counts until class starts at 8:30 Pacific. Break-week dates are skipped. */
   function zoomDates(st, count) {
-    var out = [], d = new Date(), now = new Date();
-    d.setHours(12, 0, 0, 0);
-    if (now.getHours() * 60 + now.getMinutes() >= 8 * 60 + 30) d.setDate(d.getDate() + 1);
+    var out = [], now = pacificNow(), d = parse(now.date);
+    if (now.minutes >= 8 * 60 + 30) d.setDate(d.getDate() + 1);
     for (var i = 0; out.length < (count || 6) && i < 60; i++) {
       var day = d.getDay(), s = iso(d);
       if ((day === 2 || day === 4) && !onBreak(st, s)) out.push(s);
@@ -88,7 +96,7 @@
 
   window.HSData = {
     KEY: KEY, ZOOM_TIME: "8:30–9:30 am", defaults: defaults, load: load, clone: clone, iso: iso, parse: parse, today: today, nice: nice,
-    noticeLive: noticeLive, onBreak: onBreak, upcoming: upcoming, zoomDates: zoomDates, zoomClass: zoomClass,
+    noticeLive: noticeLive, onBreak: onBreak, breakCovers: breakCovers, upcoming: upcoming, zoomDates: zoomDates, zoomClass: zoomClass,
     telHref: telHref, esc: esc
   };
 })();
