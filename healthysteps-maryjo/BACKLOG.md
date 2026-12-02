@@ -5,20 +5,27 @@
   https://demos.parnellprojects.com/healthysteps/edit/ (editing-screens mockup, live 2026-12-02 after
   fixing the Cloudflare GitHub connection; see PLAYBOOK §9). The mockup is a static practice copy. Edits
   are saved in the viewer's own browser, never on the server.
-- **Built, not pushed:** Phase 4 demo: a Class schedule on the one-pager plus `public/healthysteps/join/`
-  (sign up and pay in one screen, then "You're in!"). Shared data is in `public/healthysteps/schedule.js`.
-  Details are in DESIGN.md. Checked at 375px in headless Chrome. `/code-review` done 2026-12-02; all 6 findings fixed.
+- **Built, not pushed (3 commits: 0d7eaee, 39cc9b7, 0f2affa):** Phase 4 demo: a Class schedule on the one-pager
+  plus `public/healthysteps/join/` (sign up and pay in one screen, then "You're in!"). The editor got a "No classes
+  that week" switch on the notice, and the Zoom class's days/time/cost are locked. Shared data and helpers are in
+  `public/healthysteps/schedule.js`. Details are in DESIGN.md. Checked at 375px in headless Chrome; `/code-review` done,
+  all 6 findings fixed. Nothing is in flight.
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
   run (see PLAYBOOK.md → "Verifying without the Chrome extension").
 - **Bill's side:**
-  1. Push `main` (doc-only commits; no site changes, so nothing new deploys).
-  2. Tap through https://demos.parnellprojects.com/healthysteps/edit/ on the iPhone, then send it to Mary Jo:
-     "practice copy, change anything, your site won't change." (Not confirmed sent as of 2026-12-02.)
+  1. Push `main`. **This one changes the site** (new schedule section, new `/join/`, editor changes), so
+     Cloudflare redeploys. Check that https://demos.parnellprojects.com/healthysteps/join/ returns 200 (if it 404s, see PLAYBOOK §9).
+  2. On the iPhone: the schedule (https://demos.parnellprojects.com/healthysteps/#schedule), tap Join, sign up;
+     then `/healthysteps/edit/`, the notice screen and the Zoom class. Then send Mary Jo the editor and join links:
+     "practice copy, change anything, your site won't change." (Editor link not confirmed sent as of 2026-12-02.)
   3. Answer the Phase 4 "Still open" question: is online pay Zoom-only? (The demo assumes yes.)
   4. Later, with Mary Jo: is emailing the Zoom link (not showing it on screen) right? What's the release form wording?
+     Should the Pay page mention her "2 free classes" before people pay?
   5. Still open from before: the phone/email anti-scrape decision (Phase 2), Facebook photos, BRIEF.md questions.
 - **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
-- **Next task:** Bill pushes and checks https://demos.parnellprojects.com/healthysteps/#schedule and `/healthysteps/join/` on the iPhone.
+- **Next task for a session:** none is ready to build. Everything left waits on Bill or Mary Jo: the iPhone check and her
+  feedback (Phase 3/4), the Phase 2 phone/email decision, and Facebook photos. When feedback arrives, start with the
+  cosmetic fixes it asks for. If Bill picks option 1 in Phase 2, that's a ready ~15-min task.
   Phase 3 (Django vs. static, pricing) still waits on Mary Jo's reply about the editor mockup.
 
 ## Phase 1: Demo
@@ -74,7 +81,7 @@ an option.
   3. Zoom link is **emailed only**. The "You're in" screen says "We emailed your Zoom link to <email>. Check your inbox (and spam)." No link shown on screen. *Re-check with Mary Jo later.*
   4. Schedule goes on the one-pager (in or right after the Classes section), plus a new `public/healthysteps/join/` practice page.
 - [ ] **Still open (ask Bill):** is online pay Zoom-only? Assumed yes for the demo: in-person classes show dates with "Call or email to sign up". Move and Feel Better ($64/4 weeks) could take online pay later.
-- [ ] **Build spec** (static practice copy, same tokens/button/pill/card families as `index.html` and `edit/`, vanilla JS, no backend):
+- [x] **Build spec** (done 2026-12-02; one change from the spec: a week off is an explicit "No classes that week" switch on the notice, not any dated notice; see DESIGN.md) (static practice copy, same tokens/button/pill/card families as `index.html` and `edit/`, vanilla JS, no backend):
   - **Schedule data:** read the editor mockup's localStorage key `hs-edit-demo-v1` (same origin) and fall back to the same defaults. Copy the DEFAULTS logic, or pull it into a shared `../schedule.js` that both pages load; the shared file is preferred, so the defaults live in one place. In-person classes use `classes[].dates`. **The Zoom class has `dates: []`, because it's a standing Tue & Thu 8:30–9:30 am pattern.** Generate its next ~2–3 weeks of Tue/Thu dates in JS, and skip dates covered by a live notice (the break week ending on `notice.until`). Hidden classes (`show:false`) don't appear.
   - **One-pager:** a "Class schedule" section listing upcoming dates per class. Zoom dates get a marigold **Join** button linking to `join/?date=YYYY-MM-DD`, plus one "Join every class, $50 a month" button linking to `join/?plan=monthly`. The one-pager has no JS today, so this adds a small script. Without JS, it must still show "Call or email for dates" (keep today's text as the fallback).
   - **join/ screen 1, sign up:** big radio cards: "Just this class, $12 (Tue, Dec 8)" / "Every class, $50 a month (no booking needed)". Fields: name, email. The release checkbox links to the release text (placeholder until Mary Jo supplies it). One **Pay** button. A clearly labeled practice card box ("Practice only, no money changes hands"). Don't imitate Stripe's branding. Mention Apple Pay in words only.
@@ -97,6 +104,8 @@ an option.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-02 (wrap)**: Session closed. Phase 4 demo built, reviewed, all fixes in, 3 commits waiting for Bill's push.
+  Nothing is in flight. Added a headless-testing gotcha to PLAYBOOK (a hash-only navigation doesn't reload the page).
 - **2026-12-02 (review items 2, 4, 5)**: Bill chose to lock the Zoom class's days/times and cost in the editor. Done,
   with a hint about how Zoom dates and week-off notices work. The editor now uses the shared helpers, and `load()`
   patches partial saved data. Re-checked at 375px: the locked form, an in-person form still editable, partial and
