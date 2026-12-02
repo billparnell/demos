@@ -1,8 +1,12 @@
 # Healthy Steps demo — design doc
 
 ## Files
-- `public/healthysteps/index.html` (repo root) — the whole page, a standalone HTML doc, no JS.
-  Served at demos.parnellprojects.com/healthysteps/.
+- `public/healthysteps/index.html` (repo root) — the whole page, a standalone HTML doc. Its only JS
+  fills the Class schedule section. Served at demos.parnellprojects.com/healthysteps/.
+- `public/healthysteps/schedule.js` — shared practice data (`window.HSData`): the defaults, the
+  localStorage key `hs-edit-demo-v1`, date helpers, and the Zoom date generator. Loaded by the
+  one-pager, `edit/` and `join/`. **Defaults live only here.**
+- `public/healthysteps/edit/` — editing-screens mockup. `public/healthysteps/join/` — sign-up and pay mockup.
 - `public/healthysteps/img/` — resized copies of photos from her site (committed; repo is private). Originals live under
   `https://healthysteps-maryjo.com/wp-content/uploads/`:
 
@@ -27,7 +31,8 @@ The homepage slider images are stock with text baked in; deliberately not used.
 - Audience is older: body ≥19px, buttons ≥56px, plain copy, phone number in the header.
 
 ## Section order
-Demo strip → header (name + call) → hero → Classes (4 cards) → What is Healthy Steps →
+Demo strip → header (name + call) → hero → Classes (4 cards) → Class schedule (same band, no top
+padding, so it reads as part of Classes) → What is Healthy Steps →
 Meet Mary Jo → Kind words (4 quotes) → Recent photos (Facebook slot) → Contact (teal) → footer
 
 ## Old vendor contract (what a replacement has to cover)
@@ -77,7 +82,46 @@ of cards, plain lists, one form per thing), not on Django admin.
   showing a false "added".
 - Not mocked up: the class description text, the bio, and the hero photo. Those rarely change; Bill edits them.
 
-## Payments and sign-up (decided 2026-12-02, not built yet)
+## Class schedule (one-pager, built 2026-12-02)
+- Reads the editor's saved data via `schedule.js` (falls back to defaults), so editing a class in
+  `edit/` changes the schedule. Hidden classes (`show:false`) are left out.
+- **Zoom:** the next 6 Tue/Thu dates are generated (not stored; Zoom has `dates: []`). Today counts
+  until 8:30 am. Dates in the 7 days ending on a live notice's `until` are skipped (the break week).
+  Each date has a marigold **Join** → `join/?date=YYYY-MM-DD`; one **Join every class, $50 a month** →
+  `join/?plan=monthly`. Limitation: the Tue/Thu 8:30 pattern is hard-coded (`ZOOM_TIME`), so editing the
+  Zoom class's "when" text in the editor doesn't move the generated dates.
+- **In person:** up to 4 upcoming `dates`, or just the "when" text, then how to sign up, taken from the
+  class cards: Chico Rec button, "Call Enloe 530-332-3856" button, "No sign-up needed" for Balance with
+  a Beat. Unknown classes fall back to "Call <her phone> to sign up".
+- A live notice shows as a marigold bar (`.notice`) above the schedule. New component. It matches the
+  editor's "How it will look" notice preview.
+- **Without JS:** the section shows today's text, "Call or email for dates", with her phone and email.
+- `.btn` now has `text-align: center` so two-line labels center. Numbers in button labels sit in
+  `.nowrap`, wrapped in one `<span>` (a bare span inside the inline-flex `.btn` becomes a separate
+  flex item and splits the label into columns).
+
+## Sign-up and pay mockup (`public/healthysteps/join/`, built 2026-12-02)
+One standalone HTML file, vanilla JS, no backend, same tokens, button, pill and card families. The demo
+strip says no money changes hands and no email is sent. Two screens:
+1. **Sign up:** big radio cards: "Just this class, $12 (<date>, 8:30–9:30 am)" / "Every class, $50 a
+   month (no booking needed)". Preselected from `?date=` or `?plan=monthly`. An old or wrong date falls
+   back to the next class, with a note saying so. Name, email ("We'll email your Zoom link here"), an
+   "I've read and agree to the release" checkbox, with the release text opening in place underneath
+   (**placeholder** until Mary Jo supplies it). A dashed **Payment** box: "Practice only, no money
+   changes hands," plus a line that the real site has a card form and Apple Pay. **There are deliberately
+   no card fields.** It's a public page, and people would type real card numbers into them. The Pay
+   button shows the price ("Pay $12" / "Pay $50 a month"). Under it: pay by check or phone, call Mary Jo.
+   Problems show in one pink box at the top in plain words ("Type your name."), the fields are
+   outlined, focus moves to the box, and what she typed is kept.
+2. **You're in!:** class, when (date or "Every Tuesday and Thursday"), paid; "We emailed your Zoom link
+   to <email>. Check your inbox (and spam)." Monthly students also get "same link for every class." Her
+   phone for help, then "Back to the website".
+- If the Zoom class is hidden in the editor, the page says sign-up isn't open and to call her.
+- Phone links inside sentences (`a.tel`) get a 56px tap height and don't wrap.
+- Checked at 375px in headless Chrome, light and dark: no sideways scroll, no console errors, both
+  plans, the error path, an old date link, and editor edits flowing through.
+
+## Payments and sign-up (decided 2026-12-02; demo built, real version not built)
 **Keep Stripe.** At her volume (1 monthly student at $50, occasional $12 drop-ins) Stripe costs about
 $2.10 a month with no monthly fee. Class platforms that send Zoom links and handle memberships cost
 $27–34 a month (Bookwhen, Acuity), which is 50–70% of her current online income. Most of them also add

@@ -1,0 +1,94 @@
+/* Healthy Steps practice data, shared by the one-pager (schedule), edit/ (editing screens) and join/
+   (sign-up). The editor saves to localStorage under KEY; everything else reads it and falls back to
+   the same defaults, so an edit in edit/ shows up on the schedule. Defaults live only here.
+
+   Sample dates are worked out from today, so the practice copy always shows future dates on the
+   right weekdays. dow: 0 = Sunday ... 6 = Saturday. */
+(function () {
+  "use strict";
+  var KEY = "hs-edit-demo-v1";
+
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function parse(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+  function nextDow(dow, minDaysAhead) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + minDaysAhead); while (d.getDay() !== dow) d.setDate(d.getDate() + 1); return d; }
+  function plusDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function today() { return iso(new Date()); }
+  function nice(s) { return parse(s).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function defaults() {
+    var breakMon = nextDow(1, 7), firstSat = nextDow(6, 1);
+    return {
+      notice: { on: true, until: iso(plusDays(breakMon, 4)),
+        text: "No classes the week of " + breakMon.toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ". See you the week after!" },
+      classes: [
+        { id: "zoom", name: "Healthy Steps on Zoom", place: "On Zoom", where: "From your own living room",
+          when: "Tuesday & Thursday, 8:30–9:30 am", cost: "$12 drop-in or $50 a month", dates: [], show: true },
+        { id: "move-feel", name: "Move and Feel Better", place: "In Chico", where: "Lakeside Pavilion, 2565 California Park Dr",
+          when: "Tuesday & Thursday, 10:15–11:15 am", cost: "$64 for 4 weeks (8 classes)", dates: [iso(nextDow(2, 21))], show: true,
+          datesLabel: "Next session starts" },
+        { id: "thrive", name: "Move and Thrive", place: "In Chico", where: "Enloe Cancer Center, 265 Cohasset Rd",
+          when: "Mondays 4:00 pm, Wednesdays 2:30 pm", cost: "No cost", dates: [], show: true },
+        { id: "beat", name: "Balance with a Beat", place: "In Chico", where: "Westmont Senior Living, 2750 Sierra Sunrise Terrace",
+          when: "A few times a month", cost: "Free, just show up", dates: [iso(firstSat), iso(plusDays(firstSat, 7)), iso(plusDays(firstSat, 14))], show: true,
+          datesLabel: "Next dates" }
+      ],
+      photos: [
+        { src: "../img/dance-floor.jpg", alt: "Students dancing at Lakeside Pavilion" },
+        { src: "../img/zoom-teaparty.jpg", alt: "Zoom class tea party" },
+        { src: "../img/class-lakeside.jpg", alt: "Stretching together in class" },
+        { src: "../img/zoom-birthday.jpg", alt: "Zoom class birthday" },
+        { src: "../img/zoom-class.jpg", alt: "Smiling faces on Zoom" },
+        { src: "../img/custard-tart.jpg", alt: "Custard Tart the cat" }
+      ],
+      quotes: [
+        { text: "I acquired balance, strength and community.", who: "Donna L." },
+        { text: "I always feel so much better when we have completed a class.", who: "Stephaney H., since 2020" },
+        { text: "Not only did we exercise, but we became like a close family.", who: "Eleanor A." },
+        { text: "It helps with the physical challenges of recovery and gives a comfortable network of support.", who: "Dr. Jason Gonzales, DC" }
+      ],
+      contact: { phone: "530-228-4753", email: "healthystepswithmjb@gmail.com", facebook: "https://www.facebook.com/healthystepswithmjb" }
+    };
+  }
+
+  function load() {
+    try { var s = localStorage.getItem(KEY); if (s) { var d = JSON.parse(s); if (d && d.classes && d.notice && d.contact) return d; } } catch (e) {}
+    return defaults();
+  }
+
+  function noticeLive(st) { var n = st.notice; return !!(n && n.on && String(n.text || "").trim() && (!n.until || n.until >= today())); }
+
+  /* Dates the notice covers: the week (7 days) ending on notice.until, only while the notice is up. */
+  function onBreak(st, day) {
+    if (!noticeLive(st) || !st.notice.until) return false;
+    return day <= st.notice.until && day > iso(plusDays(parse(st.notice.until), -7));
+  }
+
+  /* Specific dates an in-person class has, from today on. */
+  function upcoming(c) { var t = today(); return (c.dates || []).filter(function (d) { return d && d >= t; }).sort(); }
+
+  /* The Zoom class is a standing Tue & Thu 8:30 am pattern, so its dates are generated, not stored.
+     Today counts until class starts at 8:30. Break-week dates are skipped. */
+  function zoomDates(st, count) {
+    var out = [], d = new Date(), now = new Date();
+    d.setHours(12, 0, 0, 0);
+    if (now.getHours() * 60 + now.getMinutes() >= 8 * 60 + 30) d.setDate(d.getDate() + 1);
+    for (var i = 0; out.length < (count || 6) && i < 60; i++) {
+      var day = d.getDay(), s = iso(d);
+      if ((day === 2 || day === 4) && !onBreak(st, s)) out.push(s);
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  }
+
+  function zoomClass(st) { return st.classes.filter(function (c) { return c.id === "zoom" && c.show; })[0] || null; }
+
+  function telHref(phone) { return "tel:" + String(phone || "").replace(/[^0-9+]/g, ""); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  window.HSData = {
+    KEY: KEY, ZOOM_TIME: "8:30–9:30 am", defaults: defaults, load: load, clone: clone, iso: iso, parse: parse, today: today, nice: nice,
+    noticeLive: noticeLive, onBreak: onBreak, upcoming: upcoming, zoomDates: zoomDates, zoomClass: zoomClass,
+    telHref: telHref, esc: esc
+  };
+})();

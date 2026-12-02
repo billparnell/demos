@@ -76,7 +76,7 @@ section { padding-block: 64px; }
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 60px; padding: 0 28px; border-radius: 999px;
   font-family: var(--font-display); font-weight: 700; font-size: 20px;
-  text-decoration: none; border: 2px solid transparent;
+  text-decoration: none; border: 2px solid transparent; text-align: center;
 }
 .btn-sun { background: var(--sun); color: var(--sun-ink); }
 .btn-sun:hover { filter: brightness(1.05); }
@@ -137,6 +137,18 @@ section { padding-block: 64px; }
 .card .btns { margin-top: auto; padding-top: 6px; }
 .card .btn { width: 100%; }
 @media (max-width: 420px) { .card { padding: 22px 18px; } .card dl { grid-template-columns: 1fr; gap: 0; } .card dd { margin-bottom: 8px; } }
+
+/* Class schedule (filled in by the script at the bottom from ../schedule.js; plain text without JS) */
+.notice { background: var(--sun); color: var(--sun-ink); border-radius: 16px; padding: 14px 18px; font-weight: 600; text-align: center; margin-bottom: 20px; }
+.sched-dates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sched-dates li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px; border-top: 1px solid var(--line); }
+.sched-dates li:first-child { border-top: 0; }
+.sched-dates .date { font-weight: 600; }
+.card .sched-dates .btn { width: auto; flex: none; }
+.sched-when { color: var(--muted); }
+.nowrap { white-space: nowrap; }
+.sched-fallback a { font-weight: 600; }
+#schedule { padding-top: 0; } /* continues the Classes band */
 
 /* What it is */
 .two { display: grid; gap: 36px; }
@@ -280,6 +292,19 @@ footer.site { padding-block: 28px; font-size: 15px; color: var(--muted); }
     </div>
   </section>
 
+  <section class="band" id="schedule">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Class schedule</span>
+        <h2>Coming up</h2>
+        <p class="lede">Zoom classes: tap Join to sign up and pay in one step. In person: each class says how to sign up.</p>
+      </div>
+      <div id="schedule-list">
+        <p class="sched-fallback">Call or email for dates: <a href="tel:5302284753">530-228-4753</a> or <a href="mailto:healthystepswithmjb@gmail.com?subject=Class%20dates">healthystepswithmjb@gmail.com</a></p>
+      </div>
+    </div>
+  </section>
+
   <section id="about-program">
     <div class="wrap two">
       <div class="stack">
@@ -376,5 +401,54 @@ footer.site { padding-block: 28px; font-size: 15px; color: var(--muted); }
 </main>
 
 <footer class="site"><div class="wrap">© 2026 Healthy Steps with Mary Jo Brown · Chico, California</div></footer>
+
+<script src="schedule.js"></script>
+<script>
+/* Class schedule. Reads the practice data the editor saves (edit/) or its defaults. Zoom dates are
+   generated (standing Tue & Thu), each with a Join button; in-person classes list their dates and
+   how to sign up. If this script doesn't run, the "Call or email for dates" text stays. */
+(function () {
+  "use strict";
+  var D = window.HSData, box = document.getElementById("schedule-list");
+  if (!D || !box) return;
+  var st = D.load(), esc = D.esc;
+
+  // How to sign up for each in-person class, matching the class cards above.
+  var HOW = {
+    "move-feel": '<a class="btn btn-line" href="https://www.chicorec.com" target="_blank" rel="noopener">Sign up at Chico Rec</a>',
+    "thrive": '<a class="btn btn-line" href="tel:5303323856"><span>Call Enloe <span class="nowrap">530-332-3856</span></span></a>',
+    "beat": "<p>No sign-up needed. Just show up.</p>"
+  };
+  function howTo(c) {
+    return HOW[c.id] || '<a class="btn btn-line" href="' + esc(D.telHref(st.contact.phone)) + '">Call ' + esc(st.contact.phone) + " to sign up</a>";
+  }
+
+  function zoomCard(c) {
+    var rows = D.zoomDates(st, 6).map(function (d) {
+      return '<li><span class="date">' + esc(D.nice(d)) + '</span><a class="btn btn-sun" href="join/?date=' + d + '" aria-label="Join the Zoom class on ' + esc(D.nice(d)) + '">Join</a></li>';
+    }).join("");
+    return '<article class="card"><div class="pills"><span class="pill">' + esc(c.place) + '</span><span class="pill">$12 a class</span></div>' +
+      "<h3>" + esc(c.name) + '</h3><p class="sched-when">' + esc(c.when) + "</p>" +
+      '<ul class="sched-dates">' + rows + "</ul>" +
+      '<div class="btns"><a class="btn btn-sun" href="join/?plan=monthly"><span>Join every class, <span class="nowrap">$50 a month</span></span></a></div></article>';
+  }
+
+  function placeCard(c) {
+    var up = D.upcoming(c);
+    var dates = up.length
+      ? '<p><strong>' + esc(c.datesLabel || "Next dates") + ":</strong></p>" +
+        '<ul class="sched-dates">' + up.slice(0, 4).map(function (d) { return '<li><span class="date">' + esc(D.nice(d)) + "</span></li>"; }).join("") + "</ul>"
+      : "";
+    return '<article class="card"><div class="pills"><span class="pill">' + esc(c.place) + "</span></div>" +
+      "<h3>" + esc(c.name) + '</h3><p class="sched-when">' + esc(c.when) + "</p>" + dates +
+      '<div class="btns">' + howTo(c) + "</div></article>";
+  }
+
+  var cards = st.classes.filter(function (c) { return c.show; }).map(function (c) { return c.id === "zoom" ? zoomCard(c) : placeCard(c); });
+  if (!cards.length) return; // keep the "call or email" text
+  box.innerHTML = (D.noticeLive(st) ? '<p class="notice" role="note">' + esc(st.notice.text) + "</p>" : "") +
+    '<div class="classes">' + cards.join("") + "</div>";
+})();
+</script>
 </body>
 </html>

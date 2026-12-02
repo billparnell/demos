@@ -5,8 +5,9 @@
   https://demos.parnellprojects.com/healthysteps/edit/ (editing-screens mockup, live 2026-12-02 after
   fixing the Cloudflare GitHub connection; see PLAYBOOK §9). The mockup is a static practice copy. Edits
   are saved in the viewer's own browser, never on the server.
-- **In design:** Phase 4, a faster sign-up and pay flow with a class schedule. Mary Jo says the current
-  checkout has too many screens. Decisions made 2026-12-02; the build spec is below. **Next task: build it** (Phase 4, top unchecked box after "Still open").
+- **Built, not pushed:** Phase 4 demo: a Class schedule on the one-pager plus `public/healthysteps/join/`
+  (sign up and pay in one screen, then "You're in!"). Shared data is in `public/healthysteps/schedule.js`.
+  Details are in DESIGN.md. Checked at 375px in headless Chrome. **Next: Bill runs `/code-review`, then pushes and taps through on the iPhone.**
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
   run (see PLAYBOOK.md → "Verifying without the Chrome extension").
 - **Bill's side:**
@@ -17,9 +18,9 @@
   4. Later, with Mary Jo: is emailing the Zoom link (not showing it on screen) right? What's the release form wording?
   5. Still open from before: the phone/email anti-scrape decision (Phase 2), Facebook photos, BRIEF.md questions.
 - **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
-- **Next task:** build Phase 4 (schedule on the one-pager + `public/healthysteps/join/`) from the spec below.
-  This is a static practice copy, so it doesn't wait on the Phase 3 Django decision. Phase 3 (Django vs.
-  static, pricing) still waits on Mary Jo's reply about the editor mockup.
+- **Next task:** `/code-review` on the Phase 4 commit (the spec asks for it), fix findings, then Bill pushes
+  and checks https://demos.parnellprojects.com/healthysteps/#schedule and `/healthysteps/join/` on the iPhone.
+  Phase 3 (Django vs. static, pricing) still waits on Mary Jo's reply about the editor mockup.
 
 ## Phase 1: Demo
 - [x] Pull copy, classes, testimonials, photos from healthysteps-maryjo.com
@@ -81,8 +82,11 @@ an option.
   - **join/ screen 2, "You're in!":** what they signed up for and the date, or "every Tuesday and Thursday", then "We emailed your Zoom link to <email>". Her phone number for help. A link back to the site.
   - Plain copy, ≥56px taps, ≥18px text. Check at 375px in headless Chrome (PLAYBOOK "Verifying without the Chrome extension"): no sideways scroll, no console errors. Then `/code-review`.
   - Update DESIGN.md with a `join/` section and the schedule section.
-- [ ] Build the demo flow (static practice copy, like `edit/`)
-- [ ] Check at 375px, then Bill reviews on the iPhone, then send to Mary Jo
+- [x] Build the demo flow (static practice copy, like `edit/`) (2026-12-02)
+- [x] Check at 375px in headless Chrome (2026-12-02)
+- [ ] `/code-review` the Phase 4 commit and fix findings
+- [ ] Bill: push, review on the iPhone, then send to Mary Jo
+- [ ] Ask Mary Jo: release wording (placeholder now); should the sign-up page mention her "2 free classes" offer before people pay?
 - [ ] For real: Stripe Checkout + webhook in the Django build (Phase 3), Zoom link emailed by Resend
 
 ## Facebook photo options
@@ -91,6 +95,14 @@ an option.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-02 (later)**: Built the Phase 4 demo. `schedule.js` now holds the shared practice data (the
+  editor uses it too, so the defaults live in one place). Added a Class schedule to the one-pager: generated
+  Zoom Tue/Thu dates with Join buttons, skipping the notice's break week. Added `join/`: one sign-up screen
+  (radio cards, name, email, release checkbox, a practice payment box with no card fields, Pay), then
+  "You're in!". Headless Chrome at 375px: both plans, the error path, an old date link, an editor edit
+  reaching the schedule, the Zoom class hidden, no console errors, no sideways scroll. Fixed: phone links
+  were 24px tall, and button labels wrapped badly. Built on the assumption that online pay is Zoom-only
+  (still Bill's open question).
 - **2026-12-02**: Researched payment options for Zoom classes and decided to keep Stripe (summary in Phase 4). The editor
   mockup was pushed but 404'd: Cloudflare's GitHub app had lost access to the `demos` repo, so the push never
   started a build. Bill re-granted access and reconnected the Worker build, and `/edit/` is now live (200). Wrote the

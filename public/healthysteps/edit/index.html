@@ -145,50 +145,13 @@ input[type=date] { max-width: 230px; }
 </header>
 <main><div class="wrap" id="app"></div></main>
 
+<script src="../schedule.js"></script>
 <script>
 (function () {
   "use strict";
-  var KEY = "hs-edit-demo-v1";
-  /* Sample dates are worked out from today, so the practice copy always shows dates in the future
-     on the right weekdays. dow: 0 = Sunday ... 6 = Saturday. */
-  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-  function nextDow(dow, minDaysAhead) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + minDaysAhead); while (d.getDay() !== dow) d.setDate(d.getDate() + 1); return d; }
-  function plusDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
-  var breakMon = nextDow(1, 7), firstSat = nextDow(6, 1);
-  var DEFAULTS = {
-    notice: { on: true, until: iso(plusDays(breakMon, 4)),
-      text: "No classes the week of " + breakMon.toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ". See you the week after!" },
-    classes: [
-      { id: "zoom", name: "Healthy Steps on Zoom", place: "On Zoom", where: "From your own living room",
-        when: "Tuesday & Thursday, 8:30–9:30 am", cost: "$12 drop-in or $50 a month", dates: [], show: true },
-      { id: "move-feel", name: "Move and Feel Better", place: "In Chico", where: "Lakeside Pavilion, 2565 California Park Dr",
-        when: "Tuesday & Thursday, 10:15–11:15 am", cost: "$64 for 4 weeks (8 classes)", dates: [iso(nextDow(2, 21))], show: true,
-        datesLabel: "Next session starts" },
-      { id: "thrive", name: "Move and Thrive", place: "In Chico", where: "Enloe Cancer Center, 265 Cohasset Rd",
-        when: "Mondays 4:00 pm, Wednesdays 2:30 pm", cost: "No cost", dates: [], show: true },
-      { id: "beat", name: "Balance with a Beat", place: "In Chico", where: "Westmont Senior Living, 2750 Sierra Sunrise Terrace",
-        when: "A few times a month", cost: "Free, just show up", dates: [iso(firstSat), iso(plusDays(firstSat, 7)), iso(plusDays(firstSat, 14))], show: true,
-        datesLabel: "Next dates" }
-    ],
-    photos: [
-      { src: "../img/dance-floor.jpg", alt: "Students dancing at Lakeside Pavilion" },
-      { src: "../img/zoom-teaparty.jpg", alt: "Zoom class tea party" },
-      { src: "../img/class-lakeside.jpg", alt: "Stretching together in class" },
-      { src: "../img/zoom-birthday.jpg", alt: "Zoom class birthday" },
-      { src: "../img/zoom-class.jpg", alt: "Smiling faces on Zoom" },
-      { src: "../img/custard-tart.jpg", alt: "Custard Tart the cat" }
-    ],
-    quotes: [
-      { text: "I acquired balance, strength and community.", who: "Donna L." },
-      { text: "I always feel so much better when we have completed a class.", who: "Stephaney H., since 2020" },
-      { text: "Not only did we exercise, but we became like a close family.", who: "Eleanor A." },
-      { text: "It helps with the physical challenges of recovery and gives a comfortable network of support.", who: "Dr. Jason Gonzales, DC" }
-    ],
-    contact: { phone: "530-228-4753", email: "healthystepswithmjb@gmail.com", facebook: "https://www.facebook.com/healthystepswithmjb" }
-  };
-
-  function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function load() { try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return clone(DEFAULTS); }
+  /* Defaults, the storage key and date helpers live in ../schedule.js, shared with the one-pager's
+     schedule and join/, so an edit here shows up there. */
+  var D = window.HSData, KEY = D.KEY, load = D.load;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; } }
   function signedIn() { try { return sessionStorage.getItem(KEY + "-in") === "1"; } catch (e) { return memIn; } }
   function setIn(v) { memIn = v; try { v ? sessionStorage.setItem(KEY + "-in", "1") : sessionStorage.removeItem(KEY + "-in"); } catch (e) {} }
@@ -455,7 +418,7 @@ input[type=date] { max-width: 230px; }
   document.getElementById("logout").addEventListener("click", function () { setIn(false); stage = "login"; go("#/"); });
   document.getElementById("reset").addEventListener("click", function () {
     try { localStorage.removeItem(KEY); } catch (e) {}
-    state = clone(DEFAULTS); setIn(false); stage = "login"; go("#/");
+    state = D.defaults(); setIn(false); stage = "login"; go("#/");
   });
 
   render();
