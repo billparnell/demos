@@ -4,7 +4,9 @@
 - `public/healthysteps/index.html` (repo root) — the whole page, a standalone HTML doc. Its only JS
   fills the Class schedule section. Served at demos.parnellprojects.com/healthysteps/.
 - `public/healthysteps/schedule.js` — shared practice data (`window.HSData`): the defaults, the
-  localStorage key `hs-edit-demo-v1`, date helpers, and the Zoom date generator. Loaded by the
+  localStorage key `hs-edit-demo-v1`, date helpers (`esc`, `today`, `nice`, `upcoming`, `noticeLive`; the
+  editor uses these, with no copies of its own), and the Zoom date generator. `load()` fills any missing or
+  malformed part of saved data from the defaults, so a partial save can't blank a page. Loaded by the
   one-pager, `edit/` and `join/`. **Defaults live only here.**
 - `public/healthysteps/edit/` — editing-screens mockup. `public/healthysteps/join/` — sign-up and pay mockup.
 - `public/healthysteps/img/` — resized copies of photos from her site (committed; repo is private). Originals live under
@@ -66,7 +68,9 @@ of cards, plain lists, one form per thing), not on Django admin.
 - **Sign in:** shows the magic-link flow ("Email me a sign-in link"). No password. Reuse
   `bocce-app/tournaments/accounts.py` when this is built for real.
 - **Classes and dates:** for each class: name, regular days/times (free text), a list of specific
-  dates (add/remove; past dates drop off by themselves), where, cost, and a show/hide switch. A live
+  dates (add/remove; past dates drop off by themselves), where, cost, and a show/hide switch.
+  **Zoom class exception:** days/times and cost are shown but locked ("call Bill"), and there are no
+  specific dates. A hint says Zoom dates fill in by themselves, and to skip a week, tick "No classes that week" on a notice. A live
   "How it will look" card underneath. This is the main thing she'll use.
 - **Notice at the top:** one line of text, a "take it down after" date, an on/off switch, and a
   **"No classes that week"** switch. With that ticked, the preview lists exactly which Zoom classes come off
@@ -92,8 +96,9 @@ of cards, plain lists, one form per thing), not on Django admin.
   7 days ending on its take-down date. Other notices never remove classes. (Before the 2026-12-02 code
   review, any dated notice did, which would have hidden real classes.)
   Each date has a marigold **Join** → `join/?date=YYYY-MM-DD`; one **Join every class, $50 a month** →
-  `join/?plan=monthly`. Limitation: the Tue/Thu 8:30 pattern is hard-coded (`ZOOM_TIME`), so editing the
-  Zoom class's "when" text in the editor doesn't move the generated dates.
+  `join/?plan=monthly`. The Tue/Thu 8:30 pattern and the $12/$50 prices are fixed in code (`ZOOM_TIME`,
+  `PRICE`), so **the editor locks the Zoom class's days/times, cost and dates.** It shows them as plain
+  text with "To change them, call Bill." On the real site they're tied to the Zoom meeting and the Stripe prices.
 - **In person:** up to 4 upcoming `dates`, or just the "when" text, then how to sign up, taken from the
   class cards: Chico Rec button, "Call Enloe 530-332-3856" button, "No sign-up needed" for Balance with
   a Beat. Unknown classes fall back to "Call <her phone> to sign up".

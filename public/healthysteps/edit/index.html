@@ -164,11 +164,8 @@ input[type=date] { max-width: 230px; }
 
   var app = document.getElementById("app");
   var top = document.getElementById("top");
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
-  function nice(iso) { var p = iso.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
-  function upcoming(c) { var t = today(); return (c.dates || []).filter(function (d) { return d && d >= t; }).sort(); }
-  function noticeLive() { return state.notice.on && state.notice.text.trim() && (!state.notice.until || state.notice.until >= today()); }
+  var esc = D.esc, today = D.today, nice = D.nice, upcoming = D.upcoming;  // shared with the site, one copy
+  function noticeLive() { return D.noticeLive(state); }
   function flashHTML() {
     var h = flash ? '<p class="saved" role="status">' + esc(flash) +
       (undo ? '<button type="button" class="btn-quiet" data-act="undo-photo">Undo</button>' : "") + "</p>" : "";
@@ -229,15 +226,22 @@ input[type=date] { max-width: 230px; }
     var c = state.classes.find(function (x) { return x.id === id; });
     if (!c) return classes();
     var dates = (c.dates.length ? c.dates : [""]).map(dateRow).join("");
+    var zoom = c.id === "zoom";  // Zoom days, time and price drive the Join buttons and payments, so they're locked
     return '<form class="stack" id="f" data-kind="class" data-id="' + c.id + '">' + back("#/classes", "All classes") +
       "<h1>" + esc(c.name) + "</h1>" +
       txt("name", "Class name", c.name) +
-      txt("when", "Regular days and times", c.when, "For example: Tuesday & Thursday, 10:15–11:15 am") +
-      '<div class="field"><span class="label">Specific dates</span><span class="hint">For sessions or one-off classes. Dates that have passed drop off your site by themselves.</span>' +
-      '<div class="dates" id="dates">' + dates + "</div>" +
-      '<div><button type="button" class="btn btn-line" data-act="add-date">+ Add a date</button></div></div>' +
+      (zoom
+        ? fixed("Regular days and times", c.when) +
+          '<div class="field"><span class="label">Dates</span><span class="hint">Zoom dates fill in by themselves, every Tuesday and Thursday. To skip a week, post a notice and tick “No classes that week”.</span></div>'
+        : txt("when", "Regular days and times", c.when, "For example: Tuesday & Thursday, 10:15–11:15 am") +
+          '<div class="field"><span class="label">Specific dates</span><span class="hint">For sessions or one-off classes. Dates that have passed drop off your site by themselves.</span>' +
+          '<div class="dates" id="dates">' + dates + "</div>" +
+          '<div><button type="button" class="btn btn-line" data-act="add-date">+ Add a date</button></div></div>') +
       txt("where", "Where", c.where) +
-      txt("cost", "Cost", c.cost) +
+      (zoom
+        ? fixed("Cost", c.cost) +
+          '<p class="hint">Zoom days, times and prices are tied to your Zoom meeting and online payments. To change them, call Bill.</p>'
+        : txt("cost", "Cost", c.cost)) +
       '<label class="toggle"><input type="checkbox" name="show"' + (c.show ? " checked" : "") + "> Show this class on my website</label>" +
       '<div class="btns"><button class="btn btn-sun" type="submit">Save changes</button><a class="btn-quiet" href="#/classes">Cancel</a></div>' +
       '<div class="stack"><span class="preview-label">How it will look</span><div id="preview"></div></div>' +
@@ -259,11 +263,13 @@ input[type=date] { max-width: 230px; }
       (up.length ? "<dt>" + esc(c.datesLabel || "Next dates") + "</dt><dd>" + up.slice(0, 4).map(nice).map(esc).join(" · ") + "</dd>" : "") +
       "<dt>Cost</dt><dd>" + esc(c.cost) + "</dd></dl></article>";
   }
+  function fixed(label, val) { return '<div class="field"><span class="label">' + esc(label) + "</span><p>" + esc(val) + "</p></div>"; }
   function readClass(f, c) {
+    var locked = c.id === "zoom";
     return Object.assign({}, c, {
-      name: f.name.value.trim() || c.name, when: f.when.value.trim(), where: f.where.value.trim(), cost: f.cost.value.trim(),
-      show: f.show.checked,
-      dates: Array.prototype.map.call(f.querySelectorAll('input[name="date"]'), function (i) { return i.value; }).filter(Boolean).sort()
+      name: f.name.value.trim() || c.name, where: f.where.value.trim(), show: f.show.checked,
+      when: locked ? c.when : f.when.value.trim(), cost: locked ? c.cost : f.cost.value.trim(),
+      dates: locked ? [] : Array.prototype.map.call(f.querySelectorAll('input[name="date"]'), function (i) { return i.value; }).filter(Boolean).sort()
     });
   }
 

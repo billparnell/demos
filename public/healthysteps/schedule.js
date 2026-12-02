@@ -59,8 +59,17 @@
   }
 
   function load() {
-    try { var s = localStorage.getItem(KEY); if (s) { var d = JSON.parse(s); if (d && d.classes && d.notice && d.contact) return d; } } catch (e) {}
-    return defaults();
+    var base = defaults();
+    try {
+      var s = localStorage.getItem(KEY), d = s && JSON.parse(s);
+      if (d && typeof d === "object") {
+        // Any part that's missing or the wrong shape comes from the defaults, so a partial save can't break a page.
+        Object.keys(base).forEach(function (k) { if (Array.isArray(base[k]) ? !Array.isArray(d[k]) : (!d[k] || typeof d[k] !== "object")) d[k] = base[k]; });
+        d.notice.text = String(d.notice.text || "");
+        return d;
+      }
+    } catch (e) {}
+    return base;
   }
 
   function noticeLive(st) { var n = st.notice; return !!(n && n.on && String(n.text || "").trim() && (!n.until || n.until >= today())); }

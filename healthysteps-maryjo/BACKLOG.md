@@ -7,8 +7,7 @@
   are saved in the viewer's own browser, never on the server.
 - **Built, not pushed:** Phase 4 demo: a Class schedule on the one-pager plus `public/healthysteps/join/`
   (sign up and pay in one screen, then "You're in!"). Shared data is in `public/healthysteps/schedule.js`.
-  Details are in DESIGN.md. Checked at 375px in headless Chrome. `/code-review` done 2026-12-02. Findings 1, 3 and 6
-  are fixed. 2, 4 and 5 wait on Bill (see the Phase 4 checklist).
+  Details are in DESIGN.md. Checked at 375px in headless Chrome. `/code-review` done 2026-12-02; all 6 findings fixed.
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
   run (see PLAYBOOK.md → "Verifying without the Chrome extension").
 - **Bill's side:**
@@ -19,7 +18,7 @@
   4. Later, with Mary Jo: is emailing the Zoom link (not showing it on screen) right? What's the release form wording?
   5. Still open from before: the phone/email anti-scrape decision (Phase 2), Facebook photos, BRIEF.md questions.
 - **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
-- **Next task:** Bill decides code-review items 2, 4 and 5 (Phase 4 checklist), then pushes and checks https://demos.parnellprojects.com/healthysteps/#schedule and `/healthysteps/join/` on the iPhone.
+- **Next task:** Bill pushes and checks https://demos.parnellprojects.com/healthysteps/#schedule and `/healthysteps/join/` on the iPhone.
   Phase 3 (Django vs. static, pricing) still waits on Mary Jo's reply about the editor mockup.
 
 ## Phase 1: Demo
@@ -86,11 +85,8 @@ an option.
 - [x] Check at 375px in headless Chrome (2026-12-02)
 - [x] `/code-review` the Phase 4 commit (2026-12-02). Fixed: (1) only a notice with "No classes that week" ticked
   removes Zoom dates (previously any dated notice did); (3) dates and the 8:30 cutoff use Pacific time; (6) 18px labels on "You're in!".
-- [ ] **Waiting on Bill, code-review item 2:** the editor lets Mary Jo retype the Zoom class's days/time/cost, but
-  the Join dates (always Tue/Thu 8:30) and prices ($12/$50) are fixed in code, so the card can contradict itself.
-  Recommended: lock those fields for the Zoom class in the editor ("Call Bill to change these").
-- [ ] **Waiting on Bill, code-review items 4 and 5 (invisible cleanup):** the editor should use the shared helpers in
-  `schedule.js` and stop keeping its own copies; `load()` should fill in any missing parts of saved data from the defaults.
+- [x] Code-review items 2, 4 and 5 (2026-12-02, Bill's calls): Zoom days/times, cost and dates locked in the editor
+  ("call Bill"); the editor uses the shared helpers; `load()` fills in missing parts of saved data.
 - [ ] Bill: push, review on the iPhone, then send to Mary Jo
 - [ ] Ask Mary Jo: release wording (placeholder now); should the sign-up page mention her "2 free classes" offer before people pay?
 - [ ] For real: Stripe Checkout + webhook in the Django build (Phase 3), Zoom link emailed by Resend
@@ -101,6 +97,10 @@ an option.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-02 (review items 2, 4, 5)**: Bill chose to lock the Zoom class's days/times and cost in the editor. Done,
+  with a hint about how Zoom dates and week-off notices work. The editor now uses the shared helpers, and `load()`
+  patches partial saved data. Re-checked at 375px: the locked form, an in-person form still editable, partial and
+  garbage saved data both load, the full schedule/join walkthrough, no errors, no sideways scroll.
 - **2026-12-02 (code review)**: Ran `/code-review` on the Phase 4 build: 6 findings. Fixed 1 (an explicit
   "No classes that week" switch on the notice, with the removed dates listed in the preview), 3 (Pacific time)
   and 6 (18px). Re-checked at 375px: a plain notice keeps Dec 15/17, ticking the switch removes them, no errors.
