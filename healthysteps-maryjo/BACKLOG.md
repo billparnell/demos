@@ -6,7 +6,7 @@
   fixing the Cloudflare GitHub connection; see PLAYBOOK §9). The mockup is a static practice copy. Edits
   are saved in the viewer's own browser, never on the server.
 - **In design:** Phase 4, a faster sign-up and pay flow with a class schedule. Mary Jo says the current
-  checkout has too many screens. Waiting on Bill's answers to the design questions below.
+  checkout has too many screens. Decisions made 2026-12-02; the build spec is below. **Next task: build it** (Phase 4, top unchecked box after "Still open").
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
   run (see PLAYBOOK.md → "Verifying without the Chrome extension").
 - **Bill's side:**
@@ -66,11 +66,19 @@ memberships. Square, PayPal/Venmo and Arketa/Momence (with a 3–5% cut) aren't 
 WellnessLiving are overkill. Look again at Bookwhen or Acuity at ~10 students. Switching would make
 her current subscriber re-enter a card, which is a real risk with older students. Keep phone/check as
 an option.
-- [ ] **Decide (Bill/Mary Jo), asked 2026-12-02:**
-  1. Drop-ins pick a date, and monthly students get one standing link with no date to pick? (recommended) Or does everyone book each class?
-  2. Release form: an "I agree" checkbox in the sign-up form (recommended), or keep it as a separate form? Mary Jo should OK the wording.
-  3. Zoom link: shown on the "You're in" screen and emailed (recommended), or Mary Jo still sends it by hand?
-  4. Where it lives: schedule section on the one-pager + a new `public/healthysteps/join/` practice page whose dates come from the `edit/` mockup (recommended)?
+- [x] **Decided (Bill, 2026-12-02):**
+  1. Drop-ins pick a date. Monthly students don't book; they pay once and use one standing link.
+  2. Release form becomes an "I've read and agree to the release" checkbox (with a link to read it) in the sign-up form. Mary Jo to OK the wording.
+  3. Zoom link is **emailed only**. The "You're in" screen says "We emailed your Zoom link to <email>. Check your inbox (and spam)." No link shown on screen. *Re-check with Mary Jo later.*
+  4. Schedule goes on the one-pager (in or right after the Classes section), plus a new `public/healthysteps/join/` practice page.
+- [ ] **Still open (ask Bill):** is online pay Zoom-only? Assumed yes for the demo: in-person classes show dates with "Call or email to sign up". Move and Feel Better ($64/4 weeks) could take online pay later.
+- [ ] **Build spec** (static practice copy, same tokens/button/pill/card families as `index.html` and `edit/`, vanilla JS, no backend):
+  - **Schedule data:** read the editor mockup's localStorage key `hs-edit-demo-v1` (same origin) and fall back to the same defaults. Copy the DEFAULTS logic, or pull it into a shared `../schedule.js` that both pages load; the shared file is preferred, so the defaults live in one place. In-person classes use `classes[].dates`. **The Zoom class has `dates: []`, because it's a standing Tue & Thu 8:30–9:30 am pattern.** Generate its next ~2–3 weeks of Tue/Thu dates in JS, and skip dates covered by a live notice (the break week ending on `notice.until`). Hidden classes (`show:false`) don't appear.
+  - **One-pager:** a "Class schedule" section listing upcoming dates per class. Zoom dates get a marigold **Join** button linking to `join/?date=YYYY-MM-DD`, plus one "Join every class, $50 a month" button linking to `join/?plan=monthly`. The one-pager has no JS today, so this adds a small script. Without JS, it must still show "Call or email for dates" (keep today's text as the fallback).
+  - **join/ screen 1, sign up:** big radio cards: "Just this class, $12 (Tue, Dec 8)" / "Every class, $50 a month (no booking needed)". Fields: name, email. The release checkbox links to the release text (placeholder until Mary Jo supplies it). One **Pay** button. A clearly labeled practice card box ("Practice only, no money changes hands"). Don't imitate Stripe's branding. Mention Apple Pay in words only.
+  - **join/ screen 2, "You're in!":** what they signed up for and the date, or "every Tuesday and Thursday", then "We emailed your Zoom link to <email>". Her phone number for help. A link back to the site.
+  - Plain copy, ≥56px taps, ≥18px text. Check at 375px in headless Chrome (PLAYBOOK "Verifying without the Chrome extension"): no sideways scroll, no console errors. Then `/code-review`.
+  - Update DESIGN.md with a `join/` section and the schedule section.
 - [ ] Build the demo flow (static practice copy, like `edit/`)
 - [ ] Check at 375px, then Bill reviews on the iPhone, then send to Mary Jo
 - [ ] For real: Stripe Checkout + webhook in the Django build (Phase 3), Zoom link emailed by Resend
