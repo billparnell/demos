@@ -66,6 +66,9 @@
         // Any part that's missing or the wrong shape comes from the defaults, so a partial save can't break a page.
         Object.keys(base).forEach(function (k) { if (Array.isArray(base[k]) ? !Array.isArray(d[k]) : (!d[k] || typeof d[k] !== "object")) d[k] = base[k]; });
         d.notice.text = String(d.notice.text || "");
+        // Saves from before the "No classes that week" switch have no noClasses. Back then a dated
+        // notice was a week off, so keep it one; otherwise the banner says "no classes" over a full week.
+        if (typeof d.notice.noClasses !== "boolean") d.notice.noClasses = !!d.notice.until;
         return d;
       }
     } catch (e) {}

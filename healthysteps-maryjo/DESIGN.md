@@ -95,6 +95,8 @@ of cards, plain lists, one form per thing), not on Django admin.
   a live notice with **"No classes that week"** ticked (`notice.noClasses`) removes the Zoom dates in the
   7 days ending on its take-down date. Other notices never remove classes. (Before the 2026-12-02 code
   review, any dated notice did, which would have hidden real classes.)
+  A practice copy saved before the switch existed has no `noClasses`; `load()` turns it on when the
+  notice has a take-down date, so an old "No classes the week of…" banner doesn't sit over a full week.
   Each date has a marigold **Join** → `join/?date=YYYY-MM-DD`; one **Join every class, $50 a month** →
   `join/?plan=monthly`. The Tue/Thu 8:30 pattern and the $12/$50 prices are fixed in code (`ZOOM_TIME`,
   `PRICE`), so **the editor locks the Zoom class's days/times, cost and dates.** It shows them as plain
