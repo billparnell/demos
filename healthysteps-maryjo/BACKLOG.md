@@ -1,11 +1,12 @@
 # Healthy Steps demo — backlog
 
-## Where we are (handoff, 2026-12-01)
-- **Live:** https://demos.parnellprojects.com/healthysteps/ (the one-pager, unchanged today).
-- **New, not pushed yet:** the editing-screens mockup at `public/healthysteps/edit/`
-  (commits `e55e758`, `6d81677`). It's a static practice copy. Edits are saved in the viewer's own
-  browser, never on the server. Code-reviewed and all findings fixed. Checked at 375px in headless
-  Chrome; Bill hasn't looked at it on his phone yet.
+## Where we are (2026-12-02)
+- **Live:** https://demos.parnellprojects.com/healthysteps/ (the one-pager) and
+  https://demos.parnellprojects.com/healthysteps/edit/ (editing-screens mockup, live 2026-12-02 after
+  fixing the Cloudflare GitHub connection; see PLAYBOOK §9). The mockup is a static practice copy. Edits
+  are saved in the viewer's own browser, never on the server.
+- **In design:** Phase 4, a faster sign-up and pay flow with a class schedule. Mary Jo says the current
+  checkout has too many screens. Waiting on Bill's answers to the design questions below.
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
   run (see PLAYBOOK.md → "Verifying without the Chrome extension").
 - **Bill's side:**
@@ -52,6 +53,23 @@ Her WordPress maintenance contract is in `reference/` (local only, gitignored); 
   Then decide price/support against her current $200/quarter.
 - [ ] If Django: `/brainstorm` the data model (Class, ClassDate, Notice, Photo, Quote, SiteContact), then phase it.
   Run `/security-review` before launch (public sign-in form).
+
+## Phase 4: Faster sign-up and payment, with a class schedule
+**Her current flow (WooCommerce, 2026-12-02):** Shop page → pick an option tab → Add to cart → Cart →
+Checkout form → pay (or "send a check") → a *separate* release form → wait for a confirmation email
+→ wait for the Zoom code. That's 6+ screens, then two waits. Mary Jo: "too many screens."
+
+**Payment research (2026-12-02):** keep Stripe. At her volume (1 monthly student at $50, $12
+drop-ins) Stripe costs about $2.10/mo, and every alternative costs more. Class platforms with Zoom
+links and memberships: Bookwhen Standard $29/mo, Acuity Standard $27–34/mo, Punchpass $99 for
+memberships. Square, PayPal/Venmo and Arketa/Momence (with a 3–5% cut) aren't better. Mindbody and
+WellnessLiving are overkill. Look again at Bookwhen or Acuity at ~10 students. Switching would make
+her current subscriber re-enter a card, which is a real risk with older students. Keep phone/check as
+an option.
+- [ ] **Decide (Bill/Mary Jo):** design questions (asked 2026-12-02), as listed in the session where this phase was opened
+- [ ] Build the demo flow (static practice copy, like `edit/`)
+- [ ] Check at 375px, then Bill reviews on the iPhone, then send to Mary Jo
+- [ ] For real: Stripe Checkout + webhook in the Django build (Phase 3), Zoom link emailed by Resend
 
 ## Facebook photo options
 1. **She sends them** (text/email/shared Google Photos album). Fastest, best quality, no tech. Recommended for the demo.
