@@ -29,4 +29,8 @@ snapshot and has the stretched-photo bug fixed on 2026-11-24; don't share it.
   `mjbrown3355@gmail.com` (footer icon). Demo uses the first. Which is canonical?
 - Does she still want online payment for Zoom classes, or is "email me / pay by check" fine?
 - Is Balance with a Beat still running? Is Move and Thrive still Mon 4pm / Wed 2:30?
-- If this becomes real: static page on Cloudflare Pages vs. Bill's Django stack, and who edits class times.
+- If this becomes real: static page on Cloudflare vs. Bill's Django stack. **Editing screens are now
+  in scope** (2026-12-01): Mary Jo wants to change dates and notices herself. That points to Django
+  (like dragon), but it hasn't been decided. See BACKLOG Phase 3.
+- **What to charge, and how much support is included.** Her current vendor charges $200/quarter for
+  WordPress upkeep plus 1 hr/month of changes (DESIGN.md → Old vendor contract). Bill hasn't decided.

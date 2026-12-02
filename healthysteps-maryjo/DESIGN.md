@@ -29,3 +29,43 @@ The homepage slider images are stock with text baked in; deliberately not used.
 ## Section order
 Demo strip → header (name + call) → hero → Classes (4 cards) → What is Healthy Steps →
 Meet Mary Jo → Kind words (4 quotes) → Recent photos (Facebook slot) → Contact (teal) → footer
+
+## Old vendor contract (what a replacement has to cover)
+Source: `reference/old-vendor-contract.pdf` (scan Bill received 2026-12-01). Kept outside
+`public/` on purpose: it has the vendor's contact details and must never be served.
+
+**Studio Nine Design (Phyllis Orzalli), "Peace of Mind WordPress Maintenance Program".**
+**$200 a quarter** ($800/yr), billed as a discount off her **$85/hr** rate. Design work not included.
+Says the work takes 15–45 min a week, with a report each quarter. Someone (probably Mary Jo) wrote
+on it by hand: "Word press — to make change interface — Claude →". Read that as: what she uses
+WordPress for is the editing screens, and she wants us to give her those.
+
+| Their line item | What it becomes on our stack |
+|---|---|
+| Full website backups | Static site: the git repo *is* the backup. If it becomes Django: Railway Postgres backups plus a nightly dump (dragon's pattern, `dragon-website/docs/operations.md`). |
+| Database optimization | Goes away (no WordPress database). Postgres on Railway needs nothing at this size. |
+| Check forms, navigation, links | No forms on the site. Run a link check each quarter (two outside links: Chico Rec, gohealthysteps.com). |
+| Update plugins / WordPress core / add or remove plugins | Goes away. If Django: Dependabot plus a Django security release a few times a year. |
+| Clear spam, check security | No comments or forms, so no spam to clear. Cloudflare in front. The sign-in page gets the bocce-app magic-link bot hardening. Run `/security-review` before launch. |
+| **1 hr/month of small changes, or help by email/phone** | **The editing screens replace most of this** (class dates, notices, photos, quotes, contact info). Bill covers what's left. How much support he includes is undecided. |
+| Google Analytics report each quarter | Cloudflare Web Analytics (free, no cookie banner). Bill sends a short summary each quarter if she wants one. |
+| Check load time | A static page on Cloudflare is fast by default. Check Lighthouse once a quarter. |
+
+## Editing screens mockup (`public/healthysteps/edit/`)
+Live at https://demos.parnellprojects.com/healthysteps/edit/ once pushed. One standalone HTML
+file, vanilla JS, no backend. **Practice copy only:** changes are saved in the viewer's browser
+(localStorage key `hs-edit-demo-v1`) and never touch the demo site. "Start over" in the top strip
+resets it. Modeled on dragon-website's `/backend` (a "What would you like to change?" dashboard
+of cards, plain lists, one form per thing), not on Django admin.
+- **Sign in:** shows the magic-link flow ("Email me a sign-in link"). No password. Reuse
+  `bocce-app/tournaments/accounts.py` when this is built for real.
+- **Classes and dates:** for each class: name, regular days/times (free text), a list of specific
+  dates (add/remove; past dates drop off by themselves), where, cost, and a show/hide switch. A live
+  "How it will look" card underneath. This is the main thing she'll use.
+- **Notice at the top:** one line of text, a "take it down after" date, and an on/off switch.
+  For holidays and cancellations.
+- **Photos:** add from phone (shrunk in the browser), remove, move up. Order sets the order on the site.
+- **Kind words:** edit, add or remove quotes. **Phone and email:** the three contact values.
+- Same tokens, button, pill and card families as the site. Checked at 375px in headless Chrome:
+  no sideways scroll, every tap target ≥44px, no console errors.
+- Not mocked up: the class description text, the bio, and the hero photo. Those rarely change; Bill edits them.

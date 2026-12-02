@@ -2,3 +2,6 @@
 .venv/
 .env
 
+
+# Private reference docs (contracts, scans): keep local, never commit
+healthysteps-maryjo/reference/
