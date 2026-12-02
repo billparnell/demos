@@ -1,4 +1,4 @@
-# demos
+## demos
 
 Design mockups and one-off demos. Each project folder has its own BRIEF / DESIGN / BACKLOG.
 The repo is private; only `public/` is ever served.
