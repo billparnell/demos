@@ -76,3 +76,24 @@ of cards, plain lists, one form per thing), not on Django admin.
   on Cancel; if browser storage fills up, or a photo can't be opened, the page says so instead of
   showing a false "added".
 - Not mocked up: the class description text, the bio, and the hero photo. Those rarely change; Bill edits them.
+
+## Payments and sign-up (decided 2026-12-02, not built yet)
+**Keep Stripe.** At her volume (1 monthly student at $50, occasional $12 drop-ins) Stripe costs about
+$2.10 a month with no monthly fee. Class platforms that send Zoom links and handle memberships cost
+$27–34 a month (Bookwhen, Acuity), which is 50–70% of her current online income. Most of them also add
+student accounts, which older students give up on. Switching processors would also make her one
+monthly student re-enter a card. Look at Bookwhen or Acuity again at ~10 students. Full comparison:
+BACKLOG Phase 4.
+
+**The problem is the steps, not the processor.** Her WooCommerce flow is 6+ screens, then a separate
+release form, then waiting for a Zoom code. The new flow is a schedule, then one sign-up screen, then "You're in":
+- **Drop-ins pick a date; monthly students never book.** One standing Zoom link (a recurring meeting) means
+  nothing to book for members, and nothing for her to track.
+- **Release form is a checkbox** in the sign-up form, with a link to read it. This removes a whole screen. Mary Jo
+  to OK the wording.
+- **Zoom link by email only**, and the confirmation screen says where it went. Bill's call; re-check with
+  Mary Jo. (Showing it on screen too is faster, but anyone who pays sees it right away.)
+- **Online pay is assumed Zoom-only.** In-person classes show dates and "Call or email to sign up."
+  Phone and check stay as an option for everyone.
+- The schedule reads the editor mockup's saved classes and dates, so an edit there shows up on the schedule.
+  For real, this is Stripe Checkout + a webhook in the Django build, with the link emailed via Resend.

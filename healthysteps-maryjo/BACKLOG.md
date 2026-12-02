@@ -10,14 +10,16 @@
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
   run (see PLAYBOOK.md → "Verifying without the Chrome extension").
 - **Bill's side:**
-  1. Push `main`. That deploys /healthysteps/edit/ through the Cloudflare Worker.
-  2. Open https://demos.parnellprojects.com/healthysteps/edit/ on the iPhone and tap through it.
-  3. Send it to Mary Jo: "practice copy, change anything, your site won't change."
-  4. Still open from before: the phone/email anti-scrape decision (Phase 2), Facebook photos, BRIEF.md questions.
+  1. Push `main` (doc-only commits; no site changes, so nothing new deploys).
+  2. Tap through https://demos.parnellprojects.com/healthysteps/edit/ on the iPhone, then send it to Mary Jo:
+     "practice copy, change anything, your site won't change." (Not confirmed sent as of 2026-12-02.)
+  3. Answer the Phase 4 "Still open" question: is online pay Zoom-only? (The demo assumes yes.)
+  4. Later, with Mary Jo: is emailing the Zoom link (not showing it on screen) right? What's the release form wording?
+  5. Still open from before: the phone/email anti-scrape decision (Phase 2), Facebook photos, BRIEF.md questions.
 - **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
-- **Next task:** Phase 3, once Mary Jo has replied about the mockup. Bill decides between Django+Railway
-  (she edits it herself) and keeping it static (Bill makes the changes), and sets a price against her
-  current $200/quarter. If Django: `/brainstorm` the data model first.
+- **Next task:** build Phase 4 (schedule on the one-pager + `public/healthysteps/join/`) from the spec below.
+  This is a static practice copy, so it doesn't wait on the Phase 3 Django decision. Phase 3 (Django vs.
+  static, pricing) still waits on Mary Jo's reply about the editor mockup.
 
 ## Phase 1: Demo
 - [x] Pull copy, classes, testimonials, photos from healthysteps-maryjo.com
@@ -45,7 +47,7 @@
 ## Phase 3: Let Mary Jo edit her own site
 Her WordPress maintenance contract is in `reference/` (local only, gitignored); the item-by-item replacement is in DESIGN.md.
 - [x] Mock up the editing screens: `public/healthysteps/edit/` (2026-12-01)
-- [ ] Bill: push, then send Mary Jo https://demos.parnellprojects.com/healthysteps/edit/ (tell her it's a
+- [ ] Bill: ~~push~~ (done, live 2026-12-02), then send Mary Jo https://demos.parnellprojects.com/healthysteps/edit/ (tell her it's a
   practice copy: she can tap around and change anything, and her site won't change)
 - [ ] Get her feedback: does this cover what she changes today? Anything missing (class descriptions? bio?)
 - [ ] **Decide (Bill):** build it for real as Django + Postgres on Railway (dragon's `/backend` pattern,
@@ -89,6 +91,11 @@ an option.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-02**: Researched payment options for Zoom classes and decided to keep Stripe (summary in Phase 4). The editor
+  mockup was pushed but 404'd: Cloudflare's GitHub app had lost access to the `demos` repo, so the push never
+  started a build. Bill re-granted access and reconnected the Worker build, and `/edit/` is now live (200). Wrote the
+  symptom and fix into PLAYBOOK §9. Mary Jo says her current checkout has too many screens. Mapped it (6+
+  screens, then two waits), got Bill's decisions for a shorter flow, and wrote the Phase 4 build spec. No code changed.
 - **2026-12-01**: Got Mary Jo's old vendor contract (Studio Nine, $200/quarter WordPress upkeep). Saved it to `reference/` and listed what replaces each item in DESIGN.md. Built the editing screens mockup at `public/healthysteps/edit/` (classes and dates, notice, photos, quotes, contact). Checked at 375px in headless Chrome because the Chrome extension wasn't connected. Then ran `/code-review` and fixed all 10 findings: sample dates now come from today's date, Undo for photo removal, quote edits thrown away on Cancel, messages when storage is full or a photo can't be opened, the sign-in screen shows the email she typed, 56px taps and 18px text, no inline styles. The contract PDF was taken out of git before any push.
 - **2026-11-25**: Site confirmed live at demos.parnellprojects.com. Discussed phone-spam concern; options written into Phase 2, decision pending.
 - **2026-11-24**: Moved page to `public/healthysteps/`, made it a standalone HTML doc, fixed photos stretching tall on phones (`height:auto`). Photos now committed.
