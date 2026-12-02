@@ -66,7 +66,11 @@ memberships. Square, PayPal/Venmo and Arketa/Momence (with a 3–5% cut) aren't 
 WellnessLiving are overkill. Look again at Bookwhen or Acuity at ~10 students. Switching would make
 her current subscriber re-enter a card, which is a real risk with older students. Keep phone/check as
 an option.
-- [ ] **Decide (Bill/Mary Jo):** design questions (asked 2026-12-02), as listed in the session where this phase was opened
+- [ ] **Decide (Bill/Mary Jo), asked 2026-12-02:**
+  1. Drop-ins pick a date, and monthly students get one standing link with no date to pick? (recommended) Or does everyone book each class?
+  2. Release form: an "I agree" checkbox in the sign-up form (recommended), or keep it as a separate form? Mary Jo should OK the wording.
+  3. Zoom link: shown on the "You're in" screen and emailed (recommended), or Mary Jo still sends it by hand?
+  4. Where it lives: schedule section on the one-pager + a new `public/healthysteps/join/` practice page whose dates come from the `edit/` mockup (recommended)?
 - [ ] Build the demo flow (static practice copy, like `edit/`)
 - [ ] Check at 375px, then Bill reviews on the iPhone, then send to Mary Jo
 - [ ] For real: Stripe Checkout + webhook in the Django build (Phase 3), Zoom link emailed by Resend
