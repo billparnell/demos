@@ -11,7 +11,10 @@
   with a stub `localStorage`.
 - **Bill's side:**
   1. Push `main` (the 2026-12-04 text edits plus anything earlier that's still unpushed).
-  2. Ask Mary Jo the Phase 5 questions (list below).
+  2. Ask Mary Jo the Phase 5 questions: bio cut off at "Key Points" (and OK with third person?); Balance with a Beat
+     still free, and the full venue name; Move and Thrive copy no longer mentions cancer, on purpose?; who emails
+     the Zoom link; the release text (her Google Doc link may need sign-in); what "gentle exercise to music" means;
+     who updates the rec.us link each session; a rough rebrand timeline.
   3. Still open from before: the Apple Pay wording on `join/` (Phase 4), the phone/email anti-scrape decision (Phase 2).
 - **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
 - **Next task for a session:** Phase 5 step 1 (make the schedule Zoom-only). It's ready to build, ~1 hr. After that,
@@ -150,6 +153,8 @@ sign-ups, so the site only describes those classes and links out.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-04 (wrap)**: Session closed. Nothing in flight. Added "Copy decisions" to DESIGN.md. No test suite;
+  `schedule.js` checked in node. Next: Phase 5 step 1 (Zoom-only schedule).
 - **2026-12-04**: Bill met with Mary Jo; organized her notes and her edits doc into Phase 5. Text-only edits done:
   Move and Feel Better button → her rec.us sign-up link (card and schedule); Move and Thrive → her new description
   (Enloe Supportive Therapies, chronic health issues); Balance with a Beat → Sycamore Glen Active Senior,

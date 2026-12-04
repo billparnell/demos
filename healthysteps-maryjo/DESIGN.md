@@ -37,6 +37,16 @@ Demo strip → header (name + call) → hero → Classes (4 cards) → Class sch
 padding, so it reads as part of Classes) → What is Healthy Steps →
 Meet Mary Jo → Kind words (4 quotes) → Recent photos (Facebook slot) → Contact (teal) → footer
 
+## Copy decisions (2026-12-04, from Mary Jo's edits doc)
+- **The site is about Zoom.** CARD and Enloe run the in-person classes and their sign-ups, so their cards only
+  describe the class and link out (rec.us for Move and Feel Better, Enloe's phone for Move and Thrive). Removing
+  in-person dates from the schedule and editor is BACKLOG Phase 5, step 1 (not built yet).
+- **Bio is third person** ("Meet Mary Jo Brown"), because that's how she wrote it. Her text is used nearly word for word,
+  lightly trimmed. The cat line stays because the Custard Tart photo is in that section. Waiting on her OK (Phase 5).
+- **Balance with a Beat** now has a fixed weekly time (Wed 10:00–10:45), so its button became "Email Mary Jo with
+  questions" instead of "Ask for this month's dates." The "Free · just show up" pill is unconfirmed.
+- Venue names and her rec.us link are used exactly as she sent them.
+
 ## Old vendor contract (what a replacement has to cover)
 Source: `reference/old-vendor-contract.pdf` (scan Bill received 2026-12-01). **Local only:**
 `healthysteps-maryjo/reference/` is gitignored, so the file is never committed or served. It has the
