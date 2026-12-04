@@ -24,7 +24,7 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   function defaults() {
-    var breakMon = nextDow(1, 7), firstSat = nextDow(6, 1);
+    var breakMon = nextDow(1, 7), firstWed = nextDow(3, 1);
     return {
       notice: { on: true, noClasses: true, until: iso(plusDays(breakMon, 4)),
         text: "No classes the week of " + breakMon.toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ". See you the week after!" },
@@ -36,8 +36,8 @@
           datesLabel: "Next session starts" },
         { id: "thrive", name: "Move and Thrive", place: "In Chico", where: "Enloe Cancer Center, 265 Cohasset Rd",
           when: "Mondays 4:00 pm, Wednesdays 2:30 pm", cost: "No cost", dates: [], show: true },
-        { id: "beat", name: "Balance with a Beat", place: "In Chico", where: "Westmont Senior Living, 2750 Sierra Sunrise Terrace",
-          when: "A few times a month", cost: "Free, just show up", dates: [iso(firstSat), iso(plusDays(firstSat, 7)), iso(plusDays(firstSat, 14))], show: true,
+        { id: "beat", name: "Balance with a Beat", place: "In Chico", where: "Sycamore Glen Active Senior, 1199 Diablo Ave",
+          when: "Wednesdays, 10:00–10:45 am", cost: "Free, just show up", dates: [iso(firstWed), iso(plusDays(firstWed, 7)), iso(plusDays(firstWed, 14))], show: true,
           datesLabel: "Next dates" }
       ],
       photos: [

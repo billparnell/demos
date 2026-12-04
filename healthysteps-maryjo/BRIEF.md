@@ -22,13 +22,18 @@ snapshot and has the stretched-photo bug fixed on 2026-11-24; don't share it.
 - Stale class dates (Aug–Oct 2026 sessions) are dropped; cards say "call or email for dates".
 - Copy is lightly rewritten from her own pages in plain, short sentences.
 
+- **The website is about Zoom (Mary Jo, 2026-12-04).** CARD and Enloe run the in-person classes, so the site
+  describes them and links out, with no dates or calendar for them. Online pay is Zoom-only.
+
 ## Open questions (ask Bill / Mary Jo)
+- **Mary Jo's 2026-12-04 notes:** announcements with dates, a release record, Facebook auto-import, how the Zoom
+  link gets sent, "gentle exercise to music," a possible rebrand. All tracked in BACKLOG.md Phase 5.
 - **Phone/email scraping** — Mary Jo worries the listed number invites spam. Options and advice in BACKLOG.md Phase 2.
 - **Facebook photos** — how do we get them? See options in BACKLOG.md.
 - **Two emails** on her site: `healthystepswithmjb@gmail.com` (class pages) and
   `mjbrown3355@gmail.com` (footer icon). Demo uses the first. Which is canonical?
 - ~~Does she still want online payment for Zoom classes?~~ Yes (2026-12-02): keep Stripe and use a shorter sign-up flow (drop-ins pick a date, monthly students don't book, release form is a checkbox, Zoom link sent by email). Phone and check stay as an option. Details are in BACKLOG Phase 4.
-- Is Balance with a Beat still running? Is Move and Thrive still Mon 4pm / Wed 2:30?
+- ~~Is Balance with a Beat still running?~~ Yes: Sycamore Glen, Wednesdays 10:00–10:45 (2026-12-04). Is Move and Thrive still Mon 4pm / Wed 2:30?
 - If this becomes real: static page on Cloudflare vs. Bill's Django stack. **Editing screens are now
   in scope** (2026-12-01): Mary Jo wants to change dates and notices herself. That points to Django
   (like dragon), but it hasn't been decided. See BACKLOG Phase 3.

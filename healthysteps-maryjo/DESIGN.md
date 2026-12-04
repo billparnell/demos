@@ -80,7 +80,7 @@ of cards, plain lists, one form per thing), not on Django admin.
 - Same tokens, button, pill and card families as the site. Checked at 375px in headless Chrome:
   no sideways scroll, every tap target ≥56px, body and hint text ≥18px, no console errors. Pill (15px),
   eyebrow (16px) and card labels (17px) deliberately match the live site's sizes.
-- Sample dates (the notice week, Move and Feel Better's next Tuesday start, three Saturdays for Balance
+- Sample dates (the notice week, Move and Feel Better's next Tuesday start, three Wednesdays for Balance
   with a Beat) are worked out from today's date, so the demo never goes stale or names a wrong weekday.
 - Built so a careless tap can't lose work: removing a photo offers Undo; quote edits are thrown away
   on Cancel; if browser storage fills up, or a photo can't be opened, the page says so instead of

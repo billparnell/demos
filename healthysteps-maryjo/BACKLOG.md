@@ -1,35 +1,22 @@
 # Healthy Steps demo — backlog
 
-## Where we are (2026-12-03)
-- **Live:** https://demos.parnellprojects.com/healthysteps/ (the one-pager, now with the Class schedule),
-  `/healthysteps/edit/` (editing-screens mockup) and `/healthysteps/join/` (sign up and pay). The Phase 4
-  commits (0d7eaee, 39cc9b7, 0f2affa) are pushed. Everything is a static practice copy. Edits are saved in
-  the viewer's own browser, never on the server. Shared data and helpers are in `public/healthysteps/schedule.js`.
-- **Not pushed (2 commits: 0fb093e docs, 22904e1 fix):** 22904e1 fixes a bug Bill found on the live site. The
-  banner said "No classes the week of Dec 14" but Zoom Dec 15/17 still showed. The cause was a practice copy saved
-  before the "No classes that week" switch existed, so the notice had no `noClasses` and counted as off.
-  `load()` now turns the switch on for those old saves when the notice has a take-down date. Checked with
-  node against both kinds of save (the Chrome extension wasn't connected). Nothing is in flight.
+## Where we are (2026-12-04)
+- **Mary Jo meeting (2026-12-04):** Bill met with her and she sent "edits for website.docx" (local only, in Bill's
+  Downloads). Text-only edits are done (see Log). Everything else she asked for is in **Phase 5** below.
+- **Live:** https://demos.parnellprojects.com/healthysteps/ (the one-pager with the Class schedule),
+  `/healthysteps/edit/` (editing-screens mockup) and `/healthysteps/join/` (sign up and pay). All static practice
+  copies. Edits are saved in the viewer's own browser. Shared data and helpers are in `public/healthysteps/schedule.js`.
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
   run (see PLAYBOOK.md → "Verifying without the Chrome extension") or running `schedule.js` in node
   with a stub `localStorage`.
 - **Bill's side:**
-  1. Push `main` (it changes the site: `schedule.js`). Then reload https://demos.parnellprojects.com/healthysteps/#schedule
-     on the device that showed the bug: Dec 15/17 should be gone, with no "Start over" needed.
-  2. **Decide: Apple Pay wording on `join/`** (new, see Phase 4). Recommended: name no payment company.
-  3. On the iPhone: tap Join and sign up; then `/healthysteps/edit/`, the notice screen and the Zoom class. Then
-     send Mary Jo the editor and join links: "practice copy, change anything, your site won't change."
-     (Not confirmed sent as of 2026-12-03.)
-  4. Answer the Phase 4 "Still open" question: is online pay Zoom-only? (The demo assumes yes.)
-  5. Later, with Mary Jo: is emailing the Zoom link (not showing it on screen) right? What's the release form wording?
-     Should the Pay page mention her "2 free classes" before people pay?
-  6. Still open from before: the phone/email anti-scrape decision (Phase 2), Facebook photos, BRIEF.md questions.
+  1. Push `main` (the 2026-12-04 text edits plus anything earlier that's still unpushed).
+  2. Ask Mary Jo the Phase 5 questions (list below).
+  3. Still open from before: the Apple Pay wording on `join/` (Phase 4), the phone/email anti-scrape decision (Phase 2).
 - **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
-- **Next task for a session:** if Bill has answered the Apple Pay question, make that wording change (~5 min, see
-  Phase 4). Otherwise nothing is ready to build. The rest waits on Bill or Mary Jo: the iPhone check and her
-  feedback (Phase 3/4), the Phase 2 phone/email decision, and Facebook photos. When feedback arrives, start with the
-  cosmetic fixes it asks for. If Bill picks option 1 in Phase 2, that's a ready ~15-min task.
-  Phase 3 (Django vs. static, pricing) still waits on Mary Jo's reply about the editor mockup.
+- **Next task for a session:** Phase 5 step 1 (make the schedule Zoom-only). It's ready to build, ~1 hr. After that,
+  `/brainstorm` the Django decision (Phase 3) with Phase 5's announcements, release record and Facebook import as the
+  driving features.
 
 ## Phase 1: Demo
 - [x] Pull copy, classes, testimonials, photos from healthysteps-maryjo.com
@@ -108,12 +95,67 @@ an option.
 - [ ] Ask Mary Jo: release wording (placeholder now); should the sign-up page mention her "2 free classes" offer before people pay?
 - [ ] For real: Stripe Checkout + webhook in the Django build (Phase 3), Zoom link emailed by Resend
 
+## Phase 5: Mary Jo's notes from the 2026-12-04 meeting
+Her direction: the website is **about Zoom**. CARD (Chico Rec) and Enloe run the in-person classes and their
+sign-ups, so the site only describes those classes and links out.
+
+**Ready to build (static demo):**
+- [ ] **Schedule is Zoom-only.** Take the in-person classes out of the "Class schedule" section on the one-pager
+  (`index.html`, the `HOW` map and the schedule script) and out of the editor's date fields (`edit/`). The in-person
+  class cards stay, with no dates, and link to CARD and Enloe. Update the schedule lede ("In person: each class says
+  how to sign up"). This also answers the Phase 4 question "is online pay Zoom-only?": yes. Check at 375px.
+
+**Needs a server (points to Django, Phase 3). `/brainstorm` these together:**
+- [ ] **Announcements she can add, edit and delete, each with a start and end date.** Today the editor has
+  a single notice with only a take-down date (`schedule.js` `notice`, `noticeLive`). This becomes a list of
+  announcements, each with its own show-from and take-down dates, all shown on the front page while they're live.
+  Open question: should the "No classes that week" switch stay on an announcement (it's what removes Zoom dates)
+  or become its own "week off" setting? The list can be shown in the static editor, but it only works for real with a backend.
+- [ ] **A record of who agreed to the release.** Store name, email, date and time, and which version of the release
+  each student agreed to. She can see the list. A static site can't store this. Her release is a Google Doc (link
+  in her edits doc); we need its text. Ties to the Zoom-link question below.
+- [ ] **Facebook photos come to the site automatically when she posts.** Possible: a Meta developer app, plus her
+  logging in once to give it access to her Page. Then the server checks her Page daily for new photo posts and adds
+  them to the gallery (download and host copies, because Facebook image links expire). Needs a backend and upkeep
+  (Meta changes its API rules every year or so). Fallback: a photo upload in the editor. **Before committing,
+  send a research subagent to check Meta's current rules** (App Review, which permissions, how long the access lasts)
+  for reading a Page's own photos.
+
+**Open questions (Bill/Mary Jo):**
+- [ ] **How do students get the Zoom link?** Bill suggested at the meeting that Mary Jo keeps emailing it herself.
+  Her doc says the "Email for a Zoom invite" button should lead to "a release and a Zoom code." The `join/` demo
+  emails the link automatically after payment. Until this is decided, the Zoom button stays a plain email link,
+  and Phase 4's `join/` and Stripe plans are on hold. If she emails it by hand, students still need somewhere to
+  agree to the release (e.g. a short "agree and request an invite" form that saves the record and notifies her).
+- [ ] **Bio (ask her):** her new bio ends with "Key Points: …" cut off mid-sentence. Did she mean to send more?
+  The site now uses her three paragraphs, lightly trimmed, in **third person** ("Meet Mary Jo Brown") because
+  that's how she wrote it. The old bio was first person ("Hi, I'm Mary Jo"). Is she OK with third person and this length?
+- [ ] **Balance with a Beat (ask her):** is it still free with no sign-up (the card still says "Free · just show up")?
+  Is the full venue name "Sycamore Glen Active Senior" (as she wrote it) or something longer, like "…Senior Living"?
+- [ ] **Move and Thrive (ask her):** the new copy says "chronic health issues" and no longer mentions cancer or
+  lymphedema. Is the "No cost" pill still right?
+- [ ] **Chico Rec link:** rec.us links usually change each session. Who updates it when a new session opens? On the
+  real site, add a sign-up link field to the editor.
+
+**Parked (circle back later):**
+- [ ] **"Gentle exercise to music."** She doesn't want to show this. It's most likely the green label above the
+  main headline (`index.html` hero) and the page description Google shows (`<meta name="description">`); it's also the
+  tagline in BRIEF.md. Ask her what she meant before changing it. May be tied to the rebrand.
+- [ ] **She may move away from the Healthy Steps name.** A big TBD. It would change the domain, title, logo and most
+  of the copy (the "About Healthy Steps" section). Much cheaper to decide before the real build and domain. Ask for a rough timeline.
+
 ## Facebook photo options
 1. **She sends them** (text/email/shared Google Photos album). Fastest, best quality, no tech. Recommended for the demo.
 2. **Bill grabs them in his own browser** from her page's Photos tab (needs the Chrome extension connected). Fine for a demo; fbcdn URLs expire, so download and host copies.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-04**: Bill met with Mary Jo; organized her notes and her edits doc into Phase 5. Text-only edits done:
+  Move and Feel Better button → her rec.us sign-up link (card and schedule); Move and Thrive → her new description
+  (Enloe Supportive Therapies, chronic health issues); Balance with a Beat → Sycamore Glen Active Senior,
+  1199 Diablo Ave, Wednesdays 10:00–10:45 am (her doc had the release link pasted into the middle of the time; Bill
+  confirmed the reading), button now "Email Mary Jo with questions"; practice sample dates moved to Wednesdays;
+  bio → her three paragraphs in third person. Not checked in a browser (text only); `schedule.js` checked in node.
 - **2026-12-03 (wrap)**: Fixed the banner/schedule mismatch (22904e1, see "Where we are"). Bill asked about the
   Apple Pay mention on `join/`. Explained that it's still Stripe and recommended naming no payment company. His
   decision is pending, logged as a Phase 4 task. 2 commits waiting for Bill's push.
