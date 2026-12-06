@@ -95,7 +95,13 @@ an option.
 - [x] Code-review items 2, 4 and 5 (2026-12-02, Bill's calls): Zoom days/times, cost and dates locked in the editor
   ("call Bill"); the editor uses the shared helpers; `load()` fills in missing parts of saved data.
 - [ ] Bill: push, review on the iPhone, then send to Mary Jo
-- [ ] Ask Mary Jo: release wording (placeholder now); should the sign-up page mention her "2 free classes" offer before people pay?
+- [x] Release wording (2026-12-06): Mary Jo's "Participant Zoom/class Release form" PDF is in `join/` word for word,
+  behind "Read the release" under the checkbox (`RELEASE` in `join/index.html`). Left out: the paper form's sign-and-mail block.
+- [ ] **Ask Bill:** her paper release also asks for an **emergency contact + phone**, a **best phone number**, and an
+  **initial agreeing the class may be recorded and shared** among participants. The sign-up form only has name and email.
+  Add these fields (all, some, or as a separate optional box)? Recording consent is a separate yes/no, not part of the release checkbox.
+- [ ] Ask Mary Jo: her release says "on the party of" (probably "on the part of"); fix the typo or keep it as written?
+- [ ] Ask Mary Jo: should the sign-up page mention her "2 free classes" offer before people pay?
 - [ ] For real: Stripe Checkout + webhook in the Django build (Phase 3), Zoom link emailed by Resend
 
 ## Phase 5: Mary Jo's notes from the 2026-12-04 meeting
@@ -115,8 +121,8 @@ sign-ups, so the site only describes those classes and links out.
   Open question: should the "No classes that week" switch stay on an announcement (it's what removes Zoom dates)
   or become its own "week off" setting? The list can be shown in the static editor, but it only works for real with a backend.
 - [ ] **A record of who agreed to the release.** Store name, email, date and time, and which version of the release
-  each student agreed to. She can see the list. A static site can't store this. Her release is a Google Doc (link
-  in her edits doc); we need its text. Ties to the Zoom-link question below.
+  each student agreed to. She can see the list. A static site can't store this. Its text is now in `join/index.html`
+  (`RELEASE`, received 2026-12-06); version it when the backend stores agreements. Ties to the Zoom-link question below.
 - [ ] **Facebook photos come to the site automatically when she posts.** Possible: a Meta developer app, plus her
   logging in once to give it access to her Page. Then the server checks her Page daily for new photo posts and adds
   them to the gallery (download and host copies, because Facebook image links expire). Needs a backend and upkeep
@@ -153,6 +159,9 @@ sign-ups, so the site only describes those classes and links out.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-06**: Put Mary Jo's real release text into `join/` (replacing the placeholder). Checked at a true 375px
+  (headless Chrome won't go below 500px wide, so the page went in a 375px iframe): no sideways scroll, no console errors.
+  Open: whether to add her form's emergency contact, phone and recording-consent fields (asked Bill).
 - **2026-12-04 (wrap)**: Session closed. Nothing in flight. Added "Copy decisions" to DESIGN.md. No test suite;
   `schedule.js` checked in node. Next: Phase 5 step 1 (Zoom-only schedule).
 - **2026-12-04**: Bill met with Mary Jo; organized her notes and her edits doc into Phase 5. Text-only edits done:

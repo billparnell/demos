@@ -128,7 +128,8 @@ strip says no money changes hands and no email is sent. Two screens:
    month (no booking needed)". Preselected from `?date=` or `?plan=monthly`. An old or wrong date falls
    back to the next class, with a note saying so. Name, email ("We'll email your Zoom link here"), an
    "I've read and agree to the release" checkbox, with the release text opening in place underneath
-   (**placeholder** until Mary Jo supplies it). A dashed **Payment** box: "Practice only, no money
+   (Mary Jo's "Participant Zoom/class Release form", word for word, received 2026-12-06;
+   the paper form's sign-and-mail block is left out). A dashed **Payment** box: "Practice only, no money
    changes hands," plus a line that the real site has a card form and Apple Pay. **There are deliberately
    no card fields.** It's a public page, and people would type real card numbers into them. The Pay
    button shows the price ("Pay $12" / "Pay $50 a month"). Under it: pay by check or phone, call Mary Jo.
