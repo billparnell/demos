@@ -1,25 +1,31 @@
 # Healthy Steps demo — backlog
 
-## Where we are (2026-12-04)
+## Where we are (2026-12-06)
+- **Release text is in (2026-12-06):** Mary Jo's real "Participant Zoom/class Release form" replaced the placeholder
+  under the checkbox in `join/`, word for word (`RELEASE` in `public/healthysteps/join/index.html`). Checked at 375px.
 - **Mary Jo meeting (2026-12-04):** Bill met with her and she sent "edits for website.docx" (local only, in Bill's
   Downloads). Text-only edits are done (see Log). Everything else she asked for is in **Phase 5** below.
 - **Live:** https://demos.parnellprojects.com/healthysteps/ (the one-pager with the Class schedule),
   `/healthysteps/edit/` (editing-screens mockup) and `/healthysteps/join/` (sign up and pay). All static practice
   copies. Edits are saved in the viewer's own browser. Shared data and helpers are in `public/healthysteps/schedule.js`.
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
-  run (see PLAYBOOK.md → "Verifying without the Chrome extension") or running `schedule.js` in node
-  with a stub `localStorage`.
+  run (see PLAYBOOK.md → "Verifying without the Chrome extension", including the new 500px-minimum gotcha) or
+  running `schedule.js` in node with a stub `localStorage`.
 - **Bill's side:**
-  1. Push `main` (the 2026-12-04 text edits plus anything earlier that's still unpushed).
-  2. Ask Mary Jo the Phase 5 questions: bio cut off at "Key Points" (and OK with third person?); Balance with a Beat
-     still free, and the full venue name; Move and Thrive copy no longer mentions cancer, on purpose?; who emails
-     the Zoom link; the release text (her Google Doc link may need sign-in); what "gentle exercise to music" means;
-     who updates the rec.us link each session; a rough rebrand timeline.
-  3. Still open from before: the Apple Pay wording on `join/` (Phase 4), the phone/email anti-scrape decision (Phase 2).
+  1. Push `main` (release text, plus the 2026-12-04 text edits and anything earlier that's still unpushed).
+  2. **Decide:** add her paper release's extra fields to the sign-up form? Emergency contact + phone, best phone
+     number, and a recording-consent checkbox (Phase 4, "Ask Bill"). Claude suggested emergency contact + phone
+     required and recording consent as its own checkbox.
+  3. Ask Mary Jo: "on the party of" in her release, fix to "part of"?; plus the Phase 5 questions: bio cut off at
+     "Key Points" (and OK with third person?); Balance with a Beat still free, and the full venue name; Move and
+     Thrive copy no longer mentions cancer, on purpose?; who emails the Zoom link; what "gentle exercise to music"
+     means; who updates the rec.us link each session; a rough rebrand timeline.
+  4. Still open from before: the Apple Pay wording on `join/` (Phase 4), the phone/email anti-scrape decision (Phase 2).
 - **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
-- **Next task for a session:** Phase 5 step 1 (make the schedule Zoom-only). It's ready to build, ~1 hr. After that,
-  `/brainstorm` the Django decision (Phase 3) with Phase 5's announcements, release record and Facebook import as the
-  driving features.
+  Her release PDF is only in Bill's Downloads (`releaseoriginal.docx.pdf`); the text lives in `join/index.html`.
+- **Next task for a session:** Phase 5 step 1 (make the schedule Zoom-only). It's ready to build, ~1 hr. If Bill has
+  decided on the release fields, do those first (small). After that, `/brainstorm` the Django decision (Phase 3) with
+  Phase 5's announcements, release record and Facebook import as the driving features.
 
 ## Phase 1: Demo
 - [x] Pull copy, classes, testimonials, photos from healthysteps-maryjo.com
@@ -159,6 +165,9 @@ sign-ups, so the site only describes those classes and links out.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-06 (wrap)**: Session closed. Nothing in flight; tree clean. No test suite (static); verified the
+  release text at 375px in headless Chrome. Added the 500px headless gotcha to PLAYBOOK.md. Waiting on Bill: the extra
+  release fields. Next: Phase 5 step 1.
 - **2026-12-06**: Put Mary Jo's real release text into `join/` (replacing the placeholder). Checked at a true 375px
   (headless Chrome won't go below 500px wide, so the page went in a 375px iframe): no sideways scroll, no console errors.
   Open: whether to add her form's emergency contact, phone and recording-consent fields (asked Bill).
