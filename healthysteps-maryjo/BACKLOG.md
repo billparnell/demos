@@ -126,9 +126,15 @@ sign-ups, so the site only describes those classes and links out.
   announcements, each with its own show-from and take-down dates, all shown on the front page while they're live.
   Open question: should the "No classes that week" switch stay on an announcement (it's what removes Zoom dates)
   or become its own "week off" setting? The list can be shown in the static editor, but it only works for real with a backend.
-- [ ] **A record of who agreed to the release.** Store name, email, date and time, and which version of the release
-  each student agreed to. She can see the list. A static site can't store this. Its text is now in `join/index.html`
-  (`RELEASE`, received 2026-12-06); version it when the backend stores agreements. Ties to the Zoom-link question below.
+- [x] **A record of who agreed to the release: decided 2026-12-08 (Bill), no server needed.** A short form
+  (name, email, the release checkbox, and maybe the extra fields below) that **emails Mary Jo** each time
+  someone agrees, with the date, time and release version, and sends the student a copy. Her inbox is the record;
+  no database. It runs as a small script on the Cloudflare Worker that already serves the demos, and sends through
+  Resend (`parnellprojects.com` is already a verified sender, see PLAYBOOK §3). It works for everyone, whether they
+  pay by card, by check or come for a free class, and it doesn't depend on Stripe. Rejected: Stripe Payment Links'
+  "agree to terms" (misses people who pay by check or come free); Django list (only if we go Django anyway).
+  **The test-mode Stripe checkout (real Stripe Payment Links behind the `join/` Pay button) is tabled** (Bill, 2026-12-08).
+  Build plan: **Phase 6** below.
 - [ ] **Facebook photos come to the site automatically when she posts.** Possible: a Meta developer app, plus her
   logging in once to give it access to her Page. Then the server checks her Page daily for new photo posts and adds
   them to the gallery (download and host copies, because Facebook image links expire). Needs a backend and upkeep
@@ -159,12 +165,38 @@ sign-ups, so the site only describes those classes and links out.
 - [ ] **She may move away from the Healthy Steps name.** A big TBD. It would change the domain, title, logo and most
   of the copy (the "About Healthy Steps" section). Much cheaper to decide before the real build and domain. Ask for a rough timeline.
 
+## Phase 6: Release form that emails Mary Jo (decided 2026-12-08)
+Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the student. Static site otherwise; no database.
+**Before building, Bill answers** (asked 2026-12-08):
+- [ ] Which fields? Name + email + release checkbox for sure. Add from her paper form: best phone, emergency contact
+  name + phone, "OK to record the class" yes/no? (Claude's suggestion: emergency contact + phone required, phone
+  optional, recording consent as its own yes/no.)
+- [ ] Where do the emails go while it's a demo: Bill's inbox (suggested) or Mary Jo's real address? And which of her
+  two addresses is the real one (BRIEF open question)?
+- [ ] Is this the Zoom class's "Email for a Zoom invite" button (form = "agree and request an invite", she replies
+  with the link)? That would also answer the Phase 5 "who sends the Zoom link" question.
+
+**Chunks, one at a time:**
+1. [ ] **The form page** `public/healthysteps/release/`: same tokens and card/button families, the `RELEASE` text
+   (move it into `schedule.js` or a shared file so `join/` and this page show the same text), release version label
+   ("Release of 2026-12-06"). Practice mode first: tapping Send shows what the email would say, sends nothing.
+   Check at 375px in headless Chrome.
+2. [ ] **The Worker script** (`wrangler.jsonc` gains a `main`; static files still served as now): `POST` handler that
+   checks the fields, then sends via Resend's HTTP API. Bot protection from day one: Cloudflare Turnstile (free),
+   a hidden honeypot field, and a per-IP limit. Bill sets the Worker secrets in the Cloudflare dashboard
+   (`RESEND_API_KEY`, `TURNSTILE_SECRET`, `RELEASE_TO`): numbered steps when we get there.
+3. [ ] Wire the page to the Worker, test end to end to Bill's inbox, then **`/security-review`** (public write
+   endpoint) before Mary Jo's address goes in.
+
 ## Facebook photo options
 1. **She sends them** (text/email/shared Google Photos album). Fastest, best quality, no tech. Recommended for the demo.
 2. **Bill grabs them in his own browser** from her page's Photos tab (needs the Chrome extension connected). Fine for a demo; fbcdn URLs expire, so download and host copies.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-08**: Bill decided the release record: a form that emails Mary Jo (Phase 6), not Stripe or Django. Tabled
+  the test-mode Stripe checkout. Phase 6 written up; waiting on Bill's answers about fields, where emails go, and
+  whether this form is the Zoom-invite button. No code changed.
 - **2026-12-06 (wrap)**: Session closed. Nothing in flight; tree clean. No test suite (static); verified the
   release text at 375px in headless Chrome. Added the 500px headless gotcha to PLAYBOOK.md. Waiting on Bill: the extra
   release fields. Next: Phase 5 step 1.

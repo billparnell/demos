@@ -22,6 +22,9 @@ snapshot and has the stretched-photo bug fixed on 2026-11-24; don't share it.
 - Stale class dates (Aug–Oct 2026 sessions) are dropped; cards say "call or email for dates".
 - Copy is lightly rewritten from her own pages in plain, short sentences.
 
+- **Release record = a form that emails Mary Jo (Bill, 2026-12-08).** Name, email, date/time and release version go
+  to her inbox (and a copy to the student) via a small Cloudflare Worker script + Resend. No database. Test-mode Stripe
+  checkout tabled for later. Plan in BACKLOG Phase 6.
 - **The website is about Zoom (Mary Jo, 2026-12-04).** CARD and Enloe run the in-person classes, so the site
   describes them and links out, with no dates or calendar for them. Online pay is Zoom-only.
 
