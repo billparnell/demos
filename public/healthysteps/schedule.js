@@ -1,5 +1,5 @@
-/* Healthy Steps practice data, shared by the one-pager (schedule), edit/ (editing screens), join/
-   (sign-up and pay) and release/ (release form). The release text lives here too. The editor saves to localStorage under KEY; everything else reads it and falls back to
+/* Healthy Steps practice data, shared by the one-pager (schedule), edit/ (editing screens) and
+   release/ (Zoom sign-up). The release text lives here too. The editor saves to localStorage under KEY; everything else reads it and falls back to
    the same defaults, so an edit in edit/ shows up on the schedule. Defaults live only here.
 
    Sample dates are worked out from today, so the practice copy always shows future dates on the

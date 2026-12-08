@@ -12,7 +12,7 @@
 /* Zoom sign-up: class choice, details, emergency contact, recording yes/no, release → pretend checkout →
    "You're in!" (BACKLOG Phase 6). On the real site, checkout is Stripe's page, and afterwards Mary Jo gets an
    email with everything (the release record) and the student gets a copy. Practice copy: nothing is sent or charged.
-   Same tokens, button, pill and card families as ../index.html, ../edit/ and ../join/. */
+   Same tokens, button, pill and card families as ../index.html and ../edit/. */
 :root {
   --bg: #F6FAF8; --band: #E6F2EF; --card: #FFFFFF; --ink: #15302D; --muted: #4A6461;
   --line: #CFE1DC; --teal: #0D6B66; --teal-ink: #FFFFFF; --sun: #F5B43A; --sun-ink: #1F1A0B;
@@ -104,7 +104,7 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
 .summary dd { margin: 0; }
 @media (max-width: 420px) { .summary dl { grid-template-columns: 1fr; gap: 0; } .summary dd { margin-bottom: 8px; } }
 
-/* Yes / No answer: the same big radio cards as join/, stacked */
+/* Yes / No answer: the same big radio cards as the class choice, stacked */
 .choices .choice:not(:has(span span)) { align-items: center; }
 .choices.invalid .choice { border-color: var(--rose); }
 .group { display: flex; flex-direction: column; gap: 14px; }

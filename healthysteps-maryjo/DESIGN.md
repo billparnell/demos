@@ -7,11 +7,9 @@
   localStorage key `hs-edit-demo-v1`, date helpers (`esc`, `today`, `nice`, `upcoming`, `noticeLive`; the
   editor uses these, with no copies of its own), and the Zoom date generator. `load()` fills any missing or
   malformed part of saved data from the defaults, so a partial save can't blank a page. Loaded by the
-  one-pager, `edit/`, `join/` and `release/`. **Defaults live only here.** Also holds Mary Jo's release text
-  (`RELEASE`), its version (`RELEASE_VERSION`, bump it when the text changes) and `releaseHTML()`, used by both
-  `join/` and `release/`.
-- `public/healthysteps/edit/` — editing-screens mockup. `public/healthysteps/join/` — sign-up and pay mockup
-  (older sign-up demo, no longer linked). `public/healthysteps/release/` — the Zoom sign-up: release, practice checkout, "You're in".
+  one-pager, `edit/` and `release/`. **Defaults live only here.** Also holds Mary Jo's release text
+  (`RELEASE`), its version (`RELEASE_VERSION`, bump it when the text changes) and `releaseHTML()`.
+- `public/healthysteps/edit/` — editing-screens mockup. `public/healthysteps/release/` — the Zoom sign-up: release, practice checkout, "You're in".
 - `public/healthysteps/img/` — resized copies of photos from her site (committed; repo is private). Originals live under
   `https://healthysteps-maryjo.com/wp-content/uploads/`:
 
@@ -110,8 +108,8 @@ of cards, plain lists, one form per thing), not on Django admin.
   review, any dated notice did, which would have hidden real classes.)
   A practice copy saved before the switch existed has no `noClasses`; `load()` turns it on when the
   notice has a take-down date, so an old "No classes the week of…" banner doesn't sit over a full week.
-  Each date has a marigold **Join** → `join/?date=YYYY-MM-DD`; one **Join every class, $50 a month** →
-  `join/?plan=monthly`. The Tue/Thu 8:30 pattern and the $12/$50 prices are fixed in code (`ZOOM_TIME`,
+  Each date has a marigold **Join** → `release/?date=YYYY-MM-DD`; one **Join every class, $50 a month** →
+  `release/?plan=monthly`. The Tue/Thu 8:30 pattern and the $12/$50 prices are fixed in code (`ZOOM_TIME`,
   `PRICE`), so **the editor locks the Zoom class's days/times, cost and dates.** It shows them as plain
   text with "To change them, call Bill." On the real site they're tied to the Zoom meeting and the Stripe prices.
 - **In person:** up to 4 upcoming `dates`, or just the "when" text, then how to sign up, taken from the
@@ -124,7 +122,7 @@ of cards, plain lists, one form per thing), not on Django admin.
   `.nowrap`, wrapped in one `<span>` (a bare span inside the inline-flex `.btn` becomes a separate
   flex item and splits the label into columns).
 
-## Sign-up and pay mockup (`public/healthysteps/join/`, built 2026-12-02)
+## Sign-up and pay mockup (`join/`, built 2026-12-02, **deleted 2026-12-08**; replaced by `release/` below, kept here as history)
 One standalone HTML file, vanilla JS, no backend, same tokens, button, pill and card families. The demo
 strip says no money changes hands and no email is sent. Two screens:
 1. **Sign up:** big radio cards: "Just this class, $12 (<date>, 8:30–9:30 am)" / "Every class, $50 a
@@ -150,14 +148,14 @@ strip says no money changes hands and no email is sent. Two screens:
 ## Zoom sign-up with release and practice checkout (`public/healthysteps/release/`, built 2026-12-08)
 Decided 2026-12-08 (BACKLOG Phase 6): the release record is an email to Mary Jo, not a database. Bill then asked
 for the demo to also *show* a payment step (dummy only, no Stripe calls), so this page is now the whole Zoom
-sign-up and replaces `join/` on the site. The Zoom card's button ("Join the Zoom class"), the schedule's per-date
+sign-up; the old `join/` page was deleted 2026-12-08. The Zoom card's button ("Join the Zoom class"), the schedule's per-date
 **Join** buttons (`?date=YYYY-MM-DD`) and "Join every class, $50 a month" (`?plan=monthly`) all open it.
 Three screens:
 1. **Details:** "What would you like?" radio cards ($12 for the picked/next date, or $50 a month; a stale `?date`
    falls back to the next class with a note) · *About you* (name, email, best phone, optional) · *Emergency
    contact* (name and phone, required) · *Is it OK to record the class?* (Yes / No stacked radio cards, required)
    · release checkbox with "Read the release" · **Next: pay**. Phones need 10+ digits. Problems show in the same
-   pink box as `join/`, focus moves there, everything typed is kept. The recording question is a plain fieldset
+   pink box `join/` used, focus moves there, everything typed is kept. The recording question is a plain fieldset
    inside a `.card` div (a legend can't sit cleanly inside a bordered fieldset).
 2. **Pay $12 / Pay $50 a month** (stands in for Stripe's page): summary card (class, when, for), a dashed
    "Practice only" box with **fake card fields**: fixed values (4242…, 12 / 34, 123) rendered as text styled like

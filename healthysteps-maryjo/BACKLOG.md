@@ -7,11 +7,11 @@
   the Worker that actually sends the email; Bill will need to set three secrets in Cloudflare (steps then).
   Test-mode Stripe checkout is tabled.
 - **Release text is in (2026-12-06):** Mary Jo's real "Participant Zoom/class Release form" replaced the placeholder
-  under the checkbox in `join/`, word for word (`RELEASE` in `public/healthysteps/join/index.html`). Checked at 375px.
+  under the release checkbox, word for word (now `RELEASE` in `public/healthysteps/schedule.js`). Checked at 375px.
 - **Mary Jo meeting (2026-12-04):** Bill met with her and she sent "edits for website.docx" (local only, in Bill's
   Downloads). Text-only edits are done (see Log). Everything else she asked for is in **Phase 5** below.
 - **Live:** https://demos.parnellprojects.com/healthysteps/ (the one-pager with the Class schedule),
-  `/healthysteps/edit/` (editing-screens mockup) and `/healthysteps/join/` (sign up and pay). All static practice
+  `/healthysteps/edit/` (editing-screens mockup) and `/healthysteps/release/` (Zoom sign-up with practice checkout). All static practice
   copies. Edits are saved in the viewer's own browser. Shared data and helpers are in `public/healthysteps/schedule.js`.
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
   run (see PLAYBOOK.md → "Verifying without the Chrome extension", including the new 500px-minimum gotcha) or
@@ -25,9 +25,9 @@
      "Key Points" (and OK with third person?); Balance with a Beat still free, and the full venue name; Move and
      Thrive copy no longer mentions cancer, on purpose?; who emails the Zoom link; what "gentle exercise to music"
      means; who updates the rec.us link each session; a rough rebrand timeline.
-  4. Still open from before: the Apple Pay wording on `join/` (Phase 4), the phone/email anti-scrape decision (Phase 2).
+  4. Still open from before: the phone/email anti-scrape decision (Phase 2).
 - **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
-  Her release PDF is only in Bill's Downloads (`releaseoriginal.docx.pdf`); the text lives in `join/index.html`.
+  Her release PDF is only in Bill's Downloads (`releaseoriginal.docx.pdf`); the text lives in `schedule.js` (`RELEASE`).
 - **Next task for a session:** Phase 5 step 1 (make the schedule Zoom-only). It's ready to build, ~1 hr. If Bill has
   decided on the release fields, do those first (small). After that, `/brainstorm` the Django decision (Phase 3) with
   Phase 5's announcements, release record and Facebook import as the driving features.
@@ -84,7 +84,8 @@ an option.
   2. Release form becomes an "I've read and agree to the release" checkbox (with a link to read it) in the sign-up form. Mary Jo to OK the wording.
   3. Zoom link is **emailed only**. The "You're in" screen says "We emailed your Zoom link to <email>. Check your inbox (and spam)." No link shown on screen. *Re-check with Mary Jo later.*
   4. Schedule goes on the one-pager (in or right after the Classes section), plus a new `public/healthysteps/join/` practice page.
-- [ ] **Decide (Bill): payment wording on `join/`.** The payment box (`join/index.html:166`) says "you can pay with
+- [x] ~~**Decide (Bill): payment wording on `join/`.**~~ Moot (2026-12-08): `join/` is deleted, and the new practice
+  checkout in `release/` names no payment company, which was the recommendation. The payment box (`join/index.html:166`) says "you can pay with
   Apple Pay." Payment is still **Stripe**; Apple Pay is just a button Stripe Checkout shows by itself on iPhones. Bill
   asked whether the page should name a payment company at all. Recommendation (2026-12-03): no. Students don't know
   Stripe, and "Apple Pay" may make older users think they need it. Proposed text: "**Practice only, no money changes
@@ -184,14 +185,16 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
   `join/` (Stripe demo) is now unlinked from the site but still live at its URL.
 - [x] **Demo shows a pretend payment step** (Bill, 2026-12-08): "the demo can stay abstract, it doesn't have to touch
   Stripe; the real site will." `release/` is now details → practice checkout → "You're in!" and replaces `join/` on the site.
-- [ ] **Ask Bill:** delete `public/healthysteps/join/` now that nothing links to it? (Still live at its URL.)
+- [x] Deleted `public/healthysteps/join/` (Bill, 2026-12-08).
 
 **Chunks, one at a time:**
 1. [x] **The form page** `public/healthysteps/release/` (done 2026-12-08, see DESIGN.md): same tokens and card/button families, the `RELEASE` text
    (move it into `schedule.js` or a shared file so `join/` and this page show the same text), release version label
    (`RELEASE_VERSION`). Practice mode first: tapping Send shows what the email would say, sends nothing.
    Check at 375px in headless Chrome.
-2. [ ] **The Worker script** (`wrangler.jsonc` gains a `main`; static files still served as now): `POST` handler that
+2. [ ] **On hold? (Claude suggested 2026-12-08, Bill hasn't answered):** now that the demo pretends to pay, build the
+   real sending only in the real site, where Stripe's payment confirmation triggers the email, so it isn't built
+   twice. If Bill agrees, fold chunks 2–3 into the Phase 3 real-site build. **The Worker script** (`wrangler.jsonc` gains a `main`; static files still served as now): `POST` handler that
    checks the fields, then sends via Resend's HTTP API. Bot protection from day one: Cloudflare Turnstile (free),
    a hidden honeypot field, and a per-IP limit. Bill sets the Worker secrets in the Cloudflare dashboard
    (`RESEND_API_KEY`, `TURNSTILE_SECRET`, `RELEASE_TO`): numbered steps when we get there.
@@ -204,6 +207,8 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-08 (cleanup)**: Deleted the old `join/` page (Bill's OK); fixed comments and docs that pointed at it.
+  Closed the Apple Pay wording task as moot.
 - **2026-12-08 (practice checkout)**: Bill wants the demo to show a dummy payment step. Added class choice and a
   pretend checkout screen to `release/`; Zoom card button → "Join the Zoom class". Checked at 375px, light and dark,
   no errors. Fixed the "Practice only" tag wrapping onto two lines.
