@@ -16,9 +16,13 @@
   run (see PLAYBOOK.md → "Verifying without the Chrome extension", including the new 500px-minimum gotcha) or
   running `schedule.js` in node with a stub `localStorage`.
 - **Bill's side:**
-  1. Push `main` (release text, plus the 2026-12-04 text edits and anything earlier that's still unpushed).
+  1. Push `main`: the 2026-12-08 commits still local (old `join/` deleted, docs, this handoff). The `release/` page
+     itself is already pushed. Before sending it to Mary Jo, consider `/code-review` on `release/` (built and checked
+     today, not code-reviewed).
   2. ~~Decide on the release's extra fields~~: done 2026-12-08, all added in `release/`. Send Mary Jo
-     https://demos.parnellprojects.com/healthysteps/release/ once pushed.
+     https://demos.parnellprojects.com/healthysteps/release/ (practice copy: tap through, nothing is sent or charged).
+     Ask her: are the fields right, and is the recording question's wording OK? ("Sometimes a class is recorded and
+     shared with the other students in the class." Paraphrased from her paper form, not her exact words.)
   3. Ask Mary Jo: "on the party of" in her release, fix to "part of"?; plus the Phase 5 questions: bio cut off at
      "Key Points" (and OK with third person?); Balance with a Beat still free, and the full venue name; Move and
      Thrive copy no longer mentions cancer, on purpose?; who emails the Zoom link; what "gentle exercise to music"
@@ -206,6 +210,10 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-08 (wrap)**: Session closed. Nothing in flight; tree clean. No test suite (static). Final check: `schedule.js`
+  in node; one-pager, `edit/`, `release/` load at 375px in headless Chrome with no errors or sideways scroll; `join/` 404s
+  locally as intended. Decided today: release record = email to Mary Jo (Phase 6); demo has a practice checkout;
+  real sending and test-mode Stripe both wait for the real site. Next: Phase 5 step 1 (Zoom-only schedule).
 - **2026-12-08 (sending parked)**: Bill agreed: the release email doesn't need to really send yet. Phase 6 chunks
   2–3 parked and folded into the real-site build (Phase 3 / Phase 4 "For real").
 - **2026-12-08 (cleanup)**: Deleted the old `join/` page (Bill's OK); fixed comments and docs that pointed at it.
