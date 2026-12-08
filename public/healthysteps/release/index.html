@@ -134,6 +134,11 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
   callLink.href = tel; callLink.textContent = "Call " + phone;
 
   var form = { name: "", email: "", phone: "", ecName: "", ecPhone: "", record: "", agree: false };
+  // The schedule's Join buttons send ?date=YYYY-MM-DD or ?plan=monthly. Carry that choice into the email.
+  // A date that isn't an upcoming Zoom class (old link, typo) is ignored.
+  var q = new URLSearchParams(location.search);
+  var wants = q.get("plan") === "monthly" ? "Every class, $50 a month"
+    : (D.zoomDates(st, 6).indexOf(q.get("date")) >= 0 ? "Just " + D.nice(q.get("date")) + ", $12" : "");
   var sentAt = null;
 
   function callHTML() { return '<a class="tel" href="' + esc(tel) + '">' + esc(phone) + "</a>"; }
@@ -157,6 +162,7 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
       "<h1>Get a Zoom invite</h1>" +
       "<p>Fill this in once. Mary Jo will email you the link to her Zoom classes" +
       (zoom ? ", " + esc(zoom.when) : "") + ".</p>" +
+      (wants ? '<p class="note">You picked: <strong>' + esc(wants) + "</strong></p>" : "") +
       (problems ? '<div class="problems" role="alert" tabindex="-1" id="problems"><strong>Almost there. Please fix:</strong><ul>' +
         problems.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" : "") +
 
@@ -197,6 +203,7 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
       body: form.name + " agreed to the release and would like a Zoom invite.\n\n" +
         "Name: " + form.name + "\n" +
         "Email: " + form.email + "\n" +
+        (wants ? "Picked: " + wants + "\n" : "") +
         "Phone: " + (form.phone || "(not given)") + "\n" +
         "Emergency contact: " + form.ecName + ", " + form.ecPhone + "\n" +
         "OK to record the class: " + form.record + "\n" +

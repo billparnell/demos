@@ -155,6 +155,9 @@ release and ask for the invite in one step; Mary Jo replies to the email with th
   best phone, optional) · *Emergency contact* (name and phone, both required) · *Is it OK to record the class?*
   (Yes / No as stacked radio cards, required; the Zoom card already says "Missed one? Ask for the recording").
   Then the release checkbox with "Read the release" opening the shared text, and **Send to Mary Jo**.
+- The Class schedule's **Join** buttons (per date, and "Join every class, $50 a month") open this page too, with
+  `?date=YYYY-MM-DD` or `?plan=monthly`. The form shows "You picked: Just Thu, Dec 10, $12" and the email gets a
+  "Picked:" line. A date that isn't an upcoming Zoom class is ignored. `join/` is no longer linked from the site.
 - Phone numbers need 10+ digits (area code). Problems show in the same pink box as `join/`; focus moves there
   and everything typed is kept. A fieldset legend can't sit inside a bordered fieldset cleanly, so the recording
   question is a plain fieldset inside a `.card` div.

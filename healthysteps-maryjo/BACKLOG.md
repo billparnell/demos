@@ -178,9 +178,9 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
   `mjbrown3355` one is still unconfirmed). Student gets a copy.
 - [x] Yes, this is the Zoom card's button: "Get a Zoom invite" → form → Mary Jo replies with the link. That answers
   Phase 5's "who sends the Zoom link": **she does, by replying.**
-- [ ] **Ask Bill:** the Class schedule's Zoom **Join** buttons and "Join every class, $50 a month" still go to the
-  tabled Stripe page `join/`, so the site has two ways in. Point them at `release/` too until Stripe comes back?
-  (Suggested: yes.)
+- [x] Schedule's Zoom **Join** buttons and "Join every class, $50 a month" → `release/` too (Bill, 2026-12-08; done).
+  The pick rides along as `?date=` / `?plan=monthly`: "You picked: …" on the form, "Picked: …" in the email.
+  `join/` (Stripe demo) is now unlinked from the site but still live at its URL.
 - [ ] Ask Mary Jo: payment. With the invite by email, how do new students pay: she tells them in her reply (check,
   her current WooCommerce link)? Should the form or thank-you screen say anything about cost or her 2 free classes?
 
@@ -202,6 +202,8 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-08 (Join buttons)**: Schedule Join buttons now open `release/` with the date or monthly pick carried into
+  the form and email; a stale date is ignored. Checked at 375px, no errors.
 - **2026-12-08 (later)**: Built Phase 6 chunk 1: `release/` (all of her paper form's fields, recording yes/no,
   shared release text now in `schedule.js` with a version). Zoom card button → "Get a Zoom invite". 375px headless
   check, light and dark: no sideways scroll, no small taps or text, no errors. Fixed the recording question's heading
