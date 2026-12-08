@@ -24,7 +24,8 @@ snapshot and has the stretched-photo bug fixed on 2026-11-24; don't share it.
 
 - **Release record = a form that emails Mary Jo (Bill, 2026-12-08).** Name, email, date/time and release version go
   to her inbox (and a copy to the student) via a small Cloudflare Worker script + Resend. No database. Test-mode Stripe
-  checkout tabled for later. Plan in BACKLOG Phase 6.
+  checkout tabled for later. Plan in BACKLOG Phase 6. The form *is* the Zoom invite request: Mary Jo replies to
+  each email with the Zoom link (answers "who sends the link"). Emails go to Bill and `healthystepswithmjb@gmail.com`.
 - **The website is about Zoom (Mary Jo, 2026-12-04).** CARD and Enloe run the in-person classes, so the site
   describes them and links out, with no dates or calendar for them. Online pay is Zoom-only.
 

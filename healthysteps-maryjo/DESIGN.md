@@ -7,8 +7,11 @@
   localStorage key `hs-edit-demo-v1`, date helpers (`esc`, `today`, `nice`, `upcoming`, `noticeLive`; the
   editor uses these, with no copies of its own), and the Zoom date generator. `load()` fills any missing or
   malformed part of saved data from the defaults, so a partial save can't blank a page. Loaded by the
-  one-pager, `edit/` and `join/`. **Defaults live only here.**
-- `public/healthysteps/edit/` — editing-screens mockup. `public/healthysteps/join/` — sign-up and pay mockup.
+  one-pager, `edit/`, `join/` and `release/`. **Defaults live only here.** Also holds Mary Jo's release text
+  (`RELEASE`), its version (`RELEASE_VERSION`, bump it when the text changes) and `releaseHTML()`, used by both
+  `join/` and `release/`.
+- `public/healthysteps/edit/` — editing-screens mockup. `public/healthysteps/join/` — sign-up and pay mockup
+  (the Stripe demo, tabled 2026-12-08). `public/healthysteps/release/` — release form / Zoom invite request.
 - `public/healthysteps/img/` — resized copies of photos from her site (committed; repo is private). Originals live under
   `https://healthysteps-maryjo.com/wp-content/uploads/`:
 
@@ -143,6 +146,27 @@ strip says no money changes hands and no email is sent. Two screens:
 - Phone links inside sentences (`a.tel`) get a 56px tap height and don't wrap.
 - Checked at 375px in headless Chrome, light and dark: no sideways scroll, no console errors, both
   plans, the error path, an old date link, and editor edits flowing through.
+
+## Release form + Zoom invite (`public/healthysteps/release/`, built 2026-12-08)
+Decided 2026-12-08 (BACKLOG Phase 6): the release record is an email to Mary Jo, not a database. The Zoom class
+card's button is now **"Get a Zoom invite"** and opens this page (it used to be a `mailto:`). Students agree to the
+release and ask for the invite in one step; Mary Jo replies to the email with the Zoom link.
+- **One form, three cards** (same card, radio-card and field families as `join/`): *About you* (name, email,
+  best phone, optional) · *Emergency contact* (name and phone, both required) · *Is it OK to record the class?*
+  (Yes / No as stacked radio cards, required; the Zoom card already says "Missed one? Ask for the recording").
+  Then the release checkbox with "Read the release" opening the shared text, and **Send to Mary Jo**.
+- Phone numbers need 10+ digits (area code). Problems show in the same pink box as `join/`; focus moves there
+  and everything typed is kept. A fieldset legend can't sit inside a bordered fieldset cleanly, so the recording
+  question is a plain fieldset inside a `.card` div.
+- **Thank-you screen:** "Thank you, <first name>!", "Mary Jo will email your Zoom link to <email>", "We also
+  emailed you a copy of the release", her phone. Practice copy adds a card showing **the exact email Mary Jo
+  would get**: subject "Zoom invite request + release: <name>", then name, email, phone, emergency contact,
+  recording yes/no, the time they agreed (Pacific) and the release version, ending "Reply to this email to
+  send <name> the Zoom link." The Worker (chunk 2) sends this same text, with Reply-To set to the student.
+- **Recipients (real version):** Bill's inbox and `healthystepswithmjb@gmail.com` (Bill, 2026-12-08), set as a
+  Worker secret `RELEASE_TO`, never in `public/`. The student gets a copy with the full release text.
+- Checked at 375px in headless Chrome, light and dark: no sideways scroll, nothing under 56px or 18px, no
+  console errors; empty submit, short phone, filled form, release text, `join/` still shows the shared text.
 
 ## Payments and sign-up (decided 2026-12-02; demo built, real version not built)
 **Keep Stripe.** At her volume (1 monthly student at $50, occasional $12 drop-ins) Stripe costs about

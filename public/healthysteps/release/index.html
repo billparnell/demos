@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Get a Zoom invite — Healthy Steps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Lexend:wght@400;500;600&display=swap">
+<style>
+/* Release form + Zoom invite request (BACKLOG Phase 6). One form: name, email, phone, emergency contact,
+   recording yes/no, release checkbox, Send. On the real site, Send emails Mary Jo (and a copy to the student)
+   through a Cloudflare Worker + Resend. Practice copy: Send shows the email instead of sending it.
+   Same tokens, button, pill and card families as ../index.html, ../edit/ and ../join/. */
+:root {
+  --bg: #F6FAF8; --band: #E6F2EF; --card: #FFFFFF; --ink: #15302D; --muted: #4A6461;
+  --line: #CFE1DC; --teal: #0D6B66; --teal-ink: #FFFFFF; --sun: #F5B43A; --sun-ink: #1F1A0B;
+  --rose: #C2456A; --ok-bg: #E3F4E8; --ok-ink: #17552C; --err-bg: #FBE7EC;
+  --font-display: "Outfit", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Lexend", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --radius: 22px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1B1A; --band: #142624; --card: #1A2E2B; --ink: #EAF4F1; --muted: #A9C1BC;
+    --line: #2B4440; --teal: #5BC6BD; --teal-ink: #0B1A18; --rose: #F08AA6;
+    --ok-bg: #1C3A2A; --ok-ink: #BDEBCB; --err-bg: #3A1F27; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1B1A; --band: #142624; --card: #1A2E2B; --ink: #EAF4F1; --muted: #A9C1BC;
+  --line: #2B4440; --teal: #5BC6BD; --teal-ink: #0B1A18; --rose: #F08AA6;
+  --ok-bg: #1C3A2A; --ok-ink: #BDEBCB; --err-bg: #3A1F27; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 19px; line-height: 1.55; }
+.wrap { max-width: 640px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 6vw, 40px); font-weight: 800; }
+h2 { font-size: 22px; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--teal); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.hint { font-size: 18px; color: var(--muted); }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+
+.demo-strip { background: var(--teal); color: var(--teal-ink); font-size: 18px; text-align: center; }
+.demo-strip .wrap { padding-block: 10px; }
+.top { border-bottom: 1px solid var(--line); background: var(--card); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; padding-block: 6px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 20px; min-height: 56px; }
+.brand-mark { width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: var(--teal-ink); display: grid; place-items: center; flex: none; }
+.top-call { font-family: var(--font-display); font-weight: 700; font-size: 19px; text-decoration: none; min-height: 56px; display: inline-flex; align-items: center; }
+
+main { padding-block: 20px 64px; }
+.crumb { display: inline-flex; align-items: center; min-height: 56px; font-size: 18px; font-weight: 600; text-decoration: none; }
+.crumb::before { content: "←"; margin-right: 8px; }
+
+/* One button family, same as the site */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 0 28px; border-radius: 999px;
+  font-family: var(--font-display); font-weight: 700; font-size: 20px; text-decoration: none; border: 2px solid transparent; cursor: pointer; }
+.btn-sun { background: var(--sun); color: var(--sun-ink); }
+.btn-line { border-color: var(--teal); color: var(--teal); background: transparent; }
+.btn-block { width: 100%; }
+
+/* One pill family */
+.pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 15px; font-weight: 600; background: var(--band); color: var(--teal); border: 1px solid var(--line); }
+
+/* One card family */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; min-width: 0; }
+@media (max-width: 420px) { .card { padding: 18px 16px; } }
+
+/* Big radio cards */
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-family: var(--font-display); font-weight: 700; font-size: 22px; padding: 0; margin-bottom: 12px; }
+.choices { display: flex; flex-direction: column; gap: 12px; }
+.choice { display: flex; align-items: flex-start; gap: 14px; cursor: pointer; border-width: 2px; }
+.choice input { width: 28px; height: 28px; margin: 2px 0 0; accent-color: var(--teal); flex: none; }
+.choice strong { font-family: var(--font-display); font-size: 21px; display: block; }
+.choice:has(input:checked) { border-color: var(--teal); background: var(--band); }
+
+/* Fields: label above, big inputs */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 600; }
+input[type=text], input[type=email], input[type=tel] { font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; min-height: 56px; padding: 10px 14px; width: 100%; }
+input[aria-invalid="true"] { border-color: var(--rose); }
+.check { display: flex; align-items: flex-start; gap: 14px; min-height: 56px; cursor: pointer; padding-top: 12px; }
+.check input { width: 28px; height: 28px; margin: 0; accent-color: var(--teal); flex: none; }
+details { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+summary { min-height: 56px; display: flex; align-items: center; padding: 0 16px; cursor: pointer; color: var(--teal); font-weight: 600; }
+details .body { padding: 0 16px 16px; font-size: 18px; }
+
+a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight: 600; white-space: nowrap; } /* phone links inside sentences still get a 56px tap */
+.pay-box { border-style: dashed; border-width: 2px; display: flex; flex-direction: column; gap: 8px; }
+.problems { background: var(--err-bg); color: var(--ink); border-left: 6px solid var(--rose); border-radius: 14px; padding: 14px 18px; }
+.problems ul { margin: 6px 0 0; padding-left: 22px; }
+.saved { background: var(--ok-bg); color: var(--ok-ink); border-radius: 14px; padding: 14px 18px; font-weight: 600; }
+.note { background: var(--band); border-radius: 14px; padding: 14px 18px; }
+
+.summary dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+.summary dt { font-weight: 600; color: var(--muted); font-size: 18px; }
+.summary dd { margin: 0; }
+@media (max-width: 420px) { .summary dl { grid-template-columns: 1fr; gap: 0; } .summary dd { margin-bottom: 8px; } }
+
+/* Yes / No answer: the same big radio cards as join/, stacked */
+.choices .choice { align-items: center; }
+.choices.invalid .choice { border-color: var(--rose); }
+.group { display: flex; flex-direction: column; gap: 14px; }
+.email-preview { font-size: 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-family: var(--font-body); }
+</style>
+</head>
+<body>
+<div class="demo-strip"><div class="wrap">Practice copy. Nothing is sent.</div></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">♥</span>Healthy Steps</a>
+    <a class="top-call" id="top-call" href="tel:5302284753">Call 530-228-4753</a>
+  </div>
+</header>
+<main><div class="wrap" id="app">
+  <noscript><p>This page needs JavaScript. You can always call Mary Jo at <a href="tel:5302284753">530-228-4753</a> for a Zoom invite instead.</p></noscript>
+</div></main>
+
+<script src="../schedule.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.HSData, app = document.getElementById("app");
+  var st = D.load(), esc = D.esc, zoom = D.zoomClass(st);
+  var phone = st.contact.phone, tel = D.telHref(phone);
+  var callLink = document.getElementById("top-call");
+  callLink.href = tel; callLink.textContent = "Call " + phone;
+
+  var form = { name: "", email: "", phone: "", ecName: "", ecPhone: "", record: "", agree: false };
+  var sentAt = null;
+
+  function callHTML() { return '<a class="tel" href="' + esc(tel) + '">' + esc(phone) + "</a>"; }
+  function digits(s) { return String(s).replace(/\D/g, "").length; }
+  function bad(problems, field) { return problems && problems.fields.indexOf(field) >= 0 ? ' aria-invalid="true"' : ""; }
+  function input(id, label, type, auto, hint, problems) {
+    return '<div class="field"><label for="' + id + '">' + label + "</label>" +
+      (hint ? '<span class="hint" id="' + id + '-hint">' + hint + "</span>" : "") +
+      '<input id="' + id + '" name="' + id + '" type="' + type + '"' + (auto ? ' autocomplete="' + auto + '"' : "") +
+      (type === "tel" ? ' inputmode="tel"' : type === "email" ? ' inputmode="email"' : "") +
+      (hint ? ' aria-describedby="' + id + '-hint"' : "") + ' value="' + esc(form[id]) + '"' + bad(problems, id) + "></div>";
+  }
+  function yesno(value, label) {
+    return '<label class="card choice"><input type="radio" name="record" value="' + value + '"' + (form.record === value ? " checked" : "") + ">" +
+      "<strong>" + label + "</strong></label>";
+  }
+
+  function page(problems) {
+    return '<form class="stack" id="f" novalidate>' +
+      '<a class="crumb" href="../#classes">Back to the website</a>' +
+      "<h1>Get a Zoom invite</h1>" +
+      "<p>Fill this in once. Mary Jo will email you the link to her Zoom classes" +
+      (zoom ? ", " + esc(zoom.when) : "") + ".</p>" +
+      (problems ? '<div class="problems" role="alert" tabindex="-1" id="problems"><strong>Almost there. Please fix:</strong><ul>' +
+        problems.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" : "") +
+
+      '<div class="card group"><h2>About you</h2>' +
+      input("name", "Your name", "text", "name", "", problems) +
+      input("email", "Your email", "email", "email", "Mary Jo will send the Zoom link here.", problems) +
+      input("phone", "Best phone number (optional)", "tel", "tel", "", problems) +
+      "</div>" +
+
+      '<div class="card group"><h2>Emergency contact</h2>' +
+      '<p class="hint">Someone Mary Jo can call if you need help during class.</p>' +
+      input("ecName", "Their name", "text", "off", "", problems) +
+      input("ecPhone", "Their phone number", "tel", "off", "", problems) +
+      "</div>" +
+
+      '<div class="card"><fieldset class="group" aria-describedby="record-hint"><legend>Is it OK to record the class?</legend>' +
+      '<p class="hint" id="record-hint">Sometimes a class is recorded and shared with the other students in the class.</p>' +
+      '<div class="choices' + (bad(problems, "record") ? " invalid" : "") + '">' + yesno("Yes", "Yes, that’s OK") + yesno("No", "No, please don’t") + "</div>" +
+      "</fieldset></div>" +
+
+      '<div><label class="check"><input type="checkbox" name="agree" id="agree"' + (form.agree ? " checked" : "") + bad(problems, "agree") + "> <span>I’ve read and agree to the release.</span></label>" +
+      '<details><summary>Read the release</summary><div class="body stack">' + D.releaseHTML() + "</div></details></div>" +
+
+      '<button class="btn btn-sun btn-block" type="submit">Send to Mary Jo</button>' +
+      '<p class="muted">Rather do this over the phone? Call Mary Jo at ' + callHTML() + ".</p>" +
+      "</form>";
+  }
+
+  /* The email Mary Jo gets. The real Worker (Phase 6, chunk 2) sends this same text, with Reply-To
+     set to the student so she can just hit Reply with the Zoom link. */
+  function stamp(d) {
+    return d.toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "long", month: "long", day: "numeric",
+      year: "numeric", hour: "numeric", minute: "2-digit" }) + " (Pacific)";
+  }
+  function emailToMaryJo() {
+    return {
+      subject: "Zoom invite request + release: " + form.name,
+      body: form.name + " agreed to the release and would like a Zoom invite.\n\n" +
+        "Name: " + form.name + "\n" +
+        "Email: " + form.email + "\n" +
+        "Phone: " + (form.phone || "(not given)") + "\n" +
+        "Emergency contact: " + form.ecName + ", " + form.ecPhone + "\n" +
+        "OK to record the class: " + form.record + "\n" +
+        "Agreed to the release: " + stamp(sentAt) + "\n" +
+        "Release version: " + D.RELEASE_VERSION + "\n\n" +
+        "Reply to this email to send " + form.name + " the Zoom link."
+    };
+  }
+
+  function done() {
+    var m = emailToMaryJo();
+    return '<div class="stack">' +
+      "<h1>Thank you, " + esc(form.name.split(/\s+/)[0]) + "!</h1>" +
+      '<p class="saved" role="status">Mary Jo will email your Zoom link to <strong>' + esc(form.email) + "</strong>. Check your inbox (and spam).</p>" +
+      "<p>We also emailed you a copy of the release you agreed to.</p>" +
+      "<p>Questions? Call Mary Jo at " + callHTML() + ".</p>" +
+      '<div><a class="btn btn-line" href="../">Back to the website</a></div>' +
+      '<div class="card stack"><span class="pill">Practice copy</span>' +
+      "<h2>Nothing was sent. On the real site, Mary Jo gets this email:</h2>" +
+      '<p><strong>Subject:</strong> ' + esc(m.subject) + "</p>" +
+      '<pre class="email-preview">' + esc(m.body) + "</pre></div>" +
+      "</div>";
+  }
+
+  function show(html, focusSel) {
+    app.innerHTML = html;
+    var h1 = app.querySelector("h1"); if (h1) h1.tabIndex = -1;
+    window.scrollTo(0, 0);
+    var el = focusSel && app.querySelector(focusSel);
+    if (el) el.focus();
+  }
+
+  app.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target;
+    ["name", "email", "phone", "ecName", "ecPhone"].forEach(function (k) { form[k] = f[k].value.trim(); });
+    var r = f.querySelector('input[name="record"]:checked'); form.record = r ? r.value : "";
+    form.agree = f.agree.checked;
+
+    var p = [], fields = [];
+    if (!form.name) { p.push("Type your name."); fields.push("name"); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { p.push(form.email ? "Check your email address. It should look like name@example.com." : "Type your email, so Mary Jo can send your Zoom link."); fields.push("email"); }
+    if (form.phone && digits(form.phone) < 10) { p.push("Check your phone number. It needs the area code."); fields.push("phone"); }
+    if (!form.ecName) { p.push("Type your emergency contact’s name."); fields.push("ecName"); }
+    if (digits(form.ecPhone) < 10) { p.push(form.ecPhone ? "Check your emergency contact’s phone number. It needs the area code." : "Type your emergency contact’s phone number."); fields.push("ecPhone"); }
+    if (!form.record) { p.push("Answer whether it’s OK to record the class."); fields.push("record"); }
+    if (!form.agree) { p.push("Tick the box to agree to the release."); fields.push("agree"); }
+    if (p.length) { p.fields = fields; show(page(p), "#problems"); return; }
+
+    sentAt = new Date();
+    show(done(), "h1");
+  });
+
+  show(page(null));
+})();
+</script>
+</body>
+</html>

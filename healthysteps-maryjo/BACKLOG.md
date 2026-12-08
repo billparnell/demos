@@ -1,6 +1,10 @@
 # Healthy Steps demo — backlog
 
-## Where we are (2026-12-06)
+## Where we are (2026-12-08)
+- **Release form built (2026-12-08):** `public/healthysteps/release/`, practice copy (sends nothing; shows the email
+  Mary Jo would get). The one-pager's Zoom button is now "Get a Zoom invite" and opens it. **Next: Phase 6 chunk 2**,
+  the Worker that actually sends the email; Bill will need to set three secrets in Cloudflare (steps then).
+  Test-mode Stripe checkout is tabled.
 - **Release text is in (2026-12-06):** Mary Jo's real "Participant Zoom/class Release form" replaced the placeholder
   under the checkbox in `join/`, word for word (`RELEASE` in `public/healthysteps/join/index.html`). Checked at 375px.
 - **Mary Jo meeting (2026-12-04):** Bill met with her and she sent "edits for website.docx" (local only, in Bill's
@@ -167,19 +171,23 @@ sign-ups, so the site only describes those classes and links out.
 
 ## Phase 6: Release form that emails Mary Jo (decided 2026-12-08)
 Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the student. Static site otherwise; no database.
-**Before building, Bill answers** (asked 2026-12-08):
-- [ ] Which fields? Name + email + release checkbox for sure. Add from her paper form: best phone, emergency contact
-  name + phone, "OK to record the class" yes/no? (Claude's suggestion: emergency contact + phone required, phone
-  optional, recording consent as its own yes/no.)
-- [ ] Where do the emails go while it's a demo: Bill's inbox (suggested) or Mary Jo's real address? And which of her
-  two addresses is the real one (BRIEF open question)?
-- [ ] Is this the Zoom class's "Email for a Zoom invite" button (form = "agree and request an invite", she replies
-  with the link)? That would also answer the Phase 5 "who sends the Zoom link" question.
+**Bill's answers (2026-12-08):**
+- [x] Fields: all of them. Name, email, best phone (optional), emergency contact name + phone (required),
+  "OK to record the class" yes/no (required), release checkbox.
+- [x] Emails go to **Bill's inbox and `healthystepswithmjb@gmail.com`** (so that's the address for this; the
+  `mjbrown3355` one is still unconfirmed). Student gets a copy.
+- [x] Yes, this is the Zoom card's button: "Get a Zoom invite" → form → Mary Jo replies with the link. That answers
+  Phase 5's "who sends the Zoom link": **she does, by replying.**
+- [ ] **Ask Bill:** the Class schedule's Zoom **Join** buttons and "Join every class, $50 a month" still go to the
+  tabled Stripe page `join/`, so the site has two ways in. Point them at `release/` too until Stripe comes back?
+  (Suggested: yes.)
+- [ ] Ask Mary Jo: payment. With the invite by email, how do new students pay: she tells them in her reply (check,
+  her current WooCommerce link)? Should the form or thank-you screen say anything about cost or her 2 free classes?
 
 **Chunks, one at a time:**
-1. [ ] **The form page** `public/healthysteps/release/`: same tokens and card/button families, the `RELEASE` text
+1. [x] **The form page** `public/healthysteps/release/` (done 2026-12-08, see DESIGN.md): same tokens and card/button families, the `RELEASE` text
    (move it into `schedule.js` or a shared file so `join/` and this page show the same text), release version label
-   ("Release of 2026-12-06"). Practice mode first: tapping Send shows what the email would say, sends nothing.
+   (`RELEASE_VERSION`). Practice mode first: tapping Send shows what the email would say, sends nothing.
    Check at 375px in headless Chrome.
 2. [ ] **The Worker script** (`wrangler.jsonc` gains a `main`; static files still served as now): `POST` handler that
    checks the fields, then sends via Resend's HTTP API. Bot protection from day one: Cloudflare Turnstile (free),
@@ -194,6 +202,10 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-08 (later)**: Built Phase 6 chunk 1: `release/` (all of her paper form's fields, recording yes/no,
+  shared release text now in `schedule.js` with a version). Zoom card button → "Get a Zoom invite". 375px headless
+  check, light and dark: no sideways scroll, no small taps or text, no errors. Fixed the recording question's heading
+  sitting on the card border and the Yes/No cards wrapping onto 3 lines (now stacked).
 - **2026-12-08**: Bill decided the release record: a form that emails Mary Jo (Phase 6), not Stripe or Django. Tabled
   the test-mode Stripe checkout. Phase 6 written up; waiting on Bill's answers about fields, where emails go, and
   whether this form is the Zoom-invite button. No code changed.

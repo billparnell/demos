@@ -1,5 +1,5 @@
-/* Healthy Steps practice data, shared by the one-pager (schedule), edit/ (editing screens) and join/
-   (sign-up). The editor saves to localStorage under KEY; everything else reads it and falls back to
+/* Healthy Steps practice data, shared by the one-pager (schedule), edit/ (editing screens), join/
+   (sign-up and pay) and release/ (release form). The release text lives here too. The editor saves to localStorage under KEY; everything else reads it and falls back to
    the same defaults, so an edit in edit/ shows up on the schedule. Defaults live only here.
 
    Sample dates are worked out from today, so the practice copy always shows future dates on the
@@ -106,9 +106,29 @@
   function telHref(phone) { return "tel:" + String(phone || "").replace(/[^0-9+]/g, ""); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
+  // Mary Jo's "Participant Zoom/class Release form", word for word (received 2026-12-06).
+  // The paper form's sign-and-mail block isn't here; its contact and recording lines are fields on release/.
+  // Bump RELEASE_VERSION whenever this text changes: the release form's email names the version each student agreed to.
+  var RELEASE = [
+    "On this date, and under my own capacity, I do willingly enter into the participation of the exercises and movement known as Healthy-Steps, Moving you to better health with the Lebed Method (through BEV, LLC). This Agreement shall be binding upon my heirs, personal representatives, successors, and assigns.",
+    "I understand and accept that the program known as Healthy-Steps incorporates exercise into its routine, and that the level of benefit that I gain from Healthy-Steps depends solely on my individual abilities, my level of participation, and my health. I agree to hold BEV, LLC and Healthy-Steps harmless from and against my not being able to participate fully in the program and my inability to achieve personal goals.",
+    "My participation in Healthy-Steps is voluntary and done at my own risk, with full acceptance of the risks and potential dangers associated with the program. I have consulted with my personal physician or medical care provider(s) about my participation and have received full clearance by the respective physician or provider(s).",
+    "The instructor reserves the right to refuse participation to any individual, determined by the instructor to be unfit to participate.",
+    "In the event of an emergency during class, I authorize any emergency medical care, which may be necessary.",
+    "I agree to defend, indemnify and hold BEV, LLC, Healthy-Steps and the certified instructor harmless from and against any and all claims, loss, equipment malfunctions, damages, injury, liability and costs, including but not limited to reasonable attorney’s fees and court costs, however caused, resulting from, arising out of, or in any way connected with participation or action under this Participant Release Form, whether or not caused or contributed to by BEV, LLC, Healthy-Steps, or the Instructor(s), or by any negligence or alleged negligence on the party of any BEV, LLC’s or Healthy-Steps’ agents, trainers, instructors, invitees, employees, contractors, subcontractors or independent contractors.",
+    "I have carefully read this Participant Release Form. I understand the contents and ramifications and voluntarily agree to the terms herein."
+  ];
+  var RELEASE_VERSION = "2026-12-06";
+  function releaseHTML() {
+    return "<h2>Participant Release Form</h2>" +
+      '<p class="muted">Mary Jo Brown, CLM Healthy Steps, group fitness instructor</p>' +
+      "<p><strong>Please read and understand all provisions before signing this document. If you do not understand, seek legal or other competent advice.</strong></p>" +
+      RELEASE.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+  }
+
   window.HSData = {
     KEY: KEY, ZOOM_TIME: "8:30–9:30 am", defaults: defaults, load: load, clone: clone, iso: iso, parse: parse, today: today, nice: nice,
     noticeLive: noticeLive, onBreak: onBreak, breakCovers: breakCovers, upcoming: upcoming, zoomDates: zoomDates, zoomClass: zoomClass,
-    telHref: telHref, esc: esc
+    telHref: telHref, esc: esc, RELEASE: RELEASE, RELEASE_VERSION: RELEASE_VERSION, releaseHTML: releaseHTML
   };
 })();
