@@ -7,9 +7,9 @@
   localStorage key `hs-edit-demo-v1`, date helpers (`esc`, `today`, `nice`, `upcoming`, `noticeLive`; the
   editor uses these, with no copies of its own), and the Zoom date generator. `load()` fills any missing or
   malformed part of saved data from the defaults, so a partial save can't blank a page. Loaded by the
-  one-pager, `edit/` and `release/`. **Defaults live only here.** Also holds Mary Jo's release text
+  one-pager, `edit/` and `join/`. **Defaults live only here.** Also holds Mary Jo's release text
   (`RELEASE`), its version (`RELEASE_VERSION`, bump it when the text changes) and `releaseHTML()`.
-- `public/healthysteps/edit/` — editing-screens mockup. `public/healthysteps/release/` — the Zoom sign-up: release, practice checkout, "You're in".
+- `public/healthysteps/edit/` — editing-screens mockup. `public/healthysteps/join/` — the Zoom sign-up: release, practice checkout, "You're in".
 - `public/healthysteps/img/` — resized copies of photos from her site (committed; repo is private). Originals live under
   `https://healthysteps-maryjo.com/wp-content/uploads/`:
 
@@ -108,8 +108,8 @@ of cards, plain lists, one form per thing), not on Django admin.
   review, any dated notice did, which would have hidden real classes.)
   A practice copy saved before the switch existed has no `noClasses`; `load()` turns it on when the
   notice has a take-down date, so an old "No classes the week of…" banner doesn't sit over a full week.
-  Each date has a marigold **Join** → `release/?date=YYYY-MM-DD`; one **Join every class, $50 a month** →
-  `release/?plan=monthly`. The Tue/Thu 8:30 pattern and the $12/$50 prices are fixed in code (`ZOOM_TIME`,
+  Each date has a marigold **Join** → `join/?date=YYYY-MM-DD`; one **Join every class, $50 a month** →
+  `join/?plan=monthly`. The Tue/Thu 8:30 pattern and the $12/$50 prices are fixed in code (`ZOOM_TIME`,
   `PRICE`), so **the editor locks the Zoom class's days/times, cost and dates.** It shows them as plain
   text with "To change them, call Bill." On the real site they're tied to the Zoom meeting and the Stripe prices.
 - **In person:** up to 4 upcoming `dates`, or just the "when" text, then how to sign up, taken from the
@@ -122,7 +122,7 @@ of cards, plain lists, one form per thing), not on Django admin.
   `.nowrap`, wrapped in one `<span>` (a bare span inside the inline-flex `.btn` becomes a separate
   flex item and splits the label into columns).
 
-## Sign-up and pay mockup (`join/`, built 2026-12-02, **deleted 2026-12-08**; replaced by `release/` below, kept here as history)
+## Sign-up and pay mockup (`join/`, built 2026-12-02, **deleted 2026-12-08**; replaced by the new sign-up below, which took over the `join/` URL; kept here as history)
 One standalone HTML file, vanilla JS, no backend, same tokens, button, pill and card families. The demo
 strip says no money changes hands and no email is sent. Two screens:
 1. **Sign up:** big radio cards: "Just this class, $12 (<date>, 8:30–9:30 am)" / "Every class, $50 a
@@ -145,7 +145,7 @@ strip says no money changes hands and no email is sent. Two screens:
 - Checked at 375px in headless Chrome, light and dark: no sideways scroll, no console errors, both
   plans, the error path, an old date link, and editor edits flowing through.
 
-## Zoom sign-up with release and practice checkout (`public/healthysteps/release/`, built 2026-12-08)
+## Zoom sign-up with release and practice checkout (`public/healthysteps/join/`, built 2026-12-08 as `release/`, renamed the same day; `public/_redirects` sends the old URL here)
 Decided 2026-12-08 (BACKLOG Phase 6): the release record is an email to Mary Jo, not a database. Bill then asked
 for the demo to also *show* a payment step (dummy only, no Stripe calls), so this page is now the whole Zoom
 sign-up; the old `join/` page was deleted 2026-12-08. The Zoom card's button ("Join the Zoom class"), the schedule's per-date

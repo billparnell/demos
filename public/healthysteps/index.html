@@ -251,7 +251,7 @@ footer.site { padding-block: 28px; font-size: 15px; color: var(--muted); }
             <dt>Cost</dt><dd>$12 drop-in or $50 a month</dd>
             <dt>Missed one?</dt><dd>Ask for the recording</dd>
           </dl>
-          <div class="btns"><a class="btn btn-sun" href="release/">Join the Zoom class</a></div>
+          <div class="btns"><a class="btn btn-sun" href="join/">Join the Zoom class</a></div>
         </article>
 
         <article class="card">
@@ -426,12 +426,12 @@ footer.site { padding-block: 28px; font-size: 15px; color: var(--muted); }
 
   function zoomCard(c) {
     var rows = D.zoomDates(st, 6).map(function (d) {
-      return '<li><span class="date">' + esc(D.nice(d)) + '</span><a class="btn btn-sun" href="release/?date=' + d + '" aria-label="Join the Zoom class on ' + esc(D.nice(d)) + '">Join</a></li>';
+      return '<li><span class="date">' + esc(D.nice(d)) + '</span><a class="btn btn-sun" href="join/?date=' + d + '" aria-label="Join the Zoom class on ' + esc(D.nice(d)) + '">Join</a></li>';
     }).join("");
     return '<article class="card"><div class="pills"><span class="pill">' + esc(c.place) + '</span><span class="pill">$12 a class</span></div>' +
       "<h3>" + esc(c.name) + '</h3><p class="sched-when">' + esc(c.when) + "</p>" +
       '<ul class="sched-dates">' + rows + "</ul>" +
-      '<div class="btns"><a class="btn btn-sun" href="release/?plan=monthly"><span>Join every class, <span class="nowrap">$50 a month</span></span></a></div></article>';
+      '<div class="btns"><a class="btn btn-sun" href="join/?plan=monthly"><span>Join every class, <span class="nowrap">$50 a month</span></span></a></div></article>';
   }
 
   function placeCard(c) {

@@ -150,7 +150,7 @@ input[type=date] { max-width: 230px; }
 (function () {
   "use strict";
   /* Defaults, the storage key and date helpers live in ../schedule.js, shared with the one-pager's
-     schedule and release/, so an edit here shows up there. */
+     schedule and join/, so an edit here shows up there. */
   var D = window.HSData, KEY = D.KEY, load = D.load;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; } }
   function signedIn() { try { return sessionStorage.getItem(KEY + "-in") === "1"; } catch (e) { return memIn; } }

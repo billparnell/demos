@@ -1,5 +1,5 @@
 /* Healthy Steps practice data, shared by the one-pager (schedule), edit/ (editing screens) and
-   release/ (Zoom sign-up). The release text lives here too. The editor saves to localStorage under KEY; everything else reads it and falls back to
+   join/ (Zoom sign-up). The release text lives here too. The editor saves to localStorage under KEY; everything else reads it and falls back to
    the same defaults, so an edit in edit/ shows up on the schedule. Defaults live only here.
 
    Sample dates are worked out from today, so the practice copy always shows future dates on the
@@ -107,7 +107,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   // Mary Jo's "Participant Zoom/class Release form", word for word (received 2026-12-06).
-  // The paper form's sign-and-mail block isn't here; its contact and recording lines are fields on release/.
+  // The paper form's sign-and-mail block isn't here; its contact and recording lines are fields on join/.
   // Bump RELEASE_VERSION whenever this text changes: the release form's email names the version each student agreed to.
   var RELEASE = [
     "On this date, and under my own capacity, I do willingly enter into the participation of the exercises and movement known as Healthy-Steps, Moving you to better health with the Lebed Method (through BEV, LLC). This Agreement shall be binding upon my heirs, personal representatives, successors, and assigns.",

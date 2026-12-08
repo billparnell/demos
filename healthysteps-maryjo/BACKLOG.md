@@ -1,7 +1,7 @@
 # Healthy Steps demo — backlog
 
 ## Where we are (2026-12-08)
-- **Zoom sign-up built (2026-12-08):** `public/healthysteps/release/`: class choice + details + emergency contact +
+- **Zoom sign-up built (2026-12-08):** `public/healthysteps/join/` (was `release/` until 2026-12-08): class choice + details + emergency contact +
   recording yes/no + release → pretend checkout (fake card shown as text) → "You're in!" with the email Mary Jo
   would get. Every Zoom button on the one-pager opens it. Practice copy: nothing sent or charged. Real email sending
   is **parked until the real site** (Bill, 2026-12-08). Test-mode Stripe checkout is tabled. The old `join/` page is deleted.
@@ -10,17 +10,17 @@
 - **Mary Jo meeting (2026-12-04):** Bill met with her and she sent "edits for website.docx" (local only, in Bill's
   Downloads). Text-only edits are done (see Log). Everything else she asked for is in **Phase 5** below.
 - **Live:** https://demos.parnellprojects.com/healthysteps/ (the one-pager with the Class schedule),
-  `/healthysteps/edit/` (editing-screens mockup) and `/healthysteps/release/` (Zoom sign-up with practice checkout). All static practice
+  `/healthysteps/edit/` (editing-screens mockup) and `/healthysteps/join/` (Zoom sign-up with practice checkout). All static practice
   copies. Edits are saved in the viewer's own browser. Shared data and helpers are in `public/healthysteps/schedule.js`.
 - **No test suite:** this project is static HTML, so there's no pytest. Verification is a headless-Chrome
   run (see PLAYBOOK.md → "Verifying without the Chrome extension", including the new 500px-minimum gotcha) or
   running `schedule.js` in node with a stub `localStorage`.
 - **Bill's side:**
-  1. Push `main`: the 2026-12-08 commits still local (old `join/` deleted, docs, this handoff). The `release/` page
-     itself is already pushed. Before sending it to Mary Jo, consider `/code-review` on `release/` (built and checked
+  1. Push `main`: the 2026-12-08 commits still local (old `join/` deleted, docs, this handoff). The sign-up page
+     itself is already pushed (as `release/`; renamed to `join/` 2026-12-08, the old URL redirects). Before sending it to Mary Jo, consider `/code-review` on `join/` (built and checked
      today, not code-reviewed).
-  2. ~~Decide on the release's extra fields~~: done 2026-12-08, all added in `release/`. Send Mary Jo
-     https://demos.parnellprojects.com/healthysteps/release/ (practice copy: tap through, nothing is sent or charged).
+  2. ~~Decide on the release's extra fields~~: done 2026-12-08, all added in `join/`. Send Mary Jo
+     https://demos.parnellprojects.com/healthysteps/join/ (practice copy: tap through, nothing is sent or charged).
      Ask her: are the fields right, and is the recording question's wording OK? ("Sometimes a class is recorded and
      shared with the other students in the class." Paraphrased from her paper form, not her exact words.)
   3. Ask Mary Jo: "on the party of" in her release, fix to "part of"?; plus the Phase 5 questions: bio cut off at
@@ -86,7 +86,7 @@ an option.
   3. Zoom link is **emailed only**. The "You're in" screen says "We emailed your Zoom link to <email>. Check your inbox (and spam)." No link shown on screen. *Re-check with Mary Jo later.*
   4. Schedule goes on the one-pager (in or right after the Classes section), plus a new `public/healthysteps/join/` practice page.
 - [x] ~~**Decide (Bill): payment wording on `join/`.**~~ Moot (2026-12-08): `join/` is deleted, and the new practice
-  checkout in `release/` names no payment company, which was the recommendation. The payment box (`join/index.html:166`) says "you can pay with
+  checkout (now at `join/` again) names no payment company, which was the recommendation. The payment box (old `join/index.html:166`) says "you can pay with
   Apple Pay." Payment is still **Stripe**; Apple Pay is just a button Stripe Checkout shows by itself on iPhones. Bill
   asked whether the page should name a payment company at all. Recommendation (2026-12-03): no. Students don't know
   Stripe, and "Apple Pay" may make older users think they need it. Proposed text: "**Practice only, no money changes
@@ -110,14 +110,14 @@ an option.
 - [ ] Bill: push, review on the iPhone, then send to Mary Jo
 - [x] Release wording (2026-12-06): Mary Jo's "Participant Zoom/class Release form" PDF is in `join/` word for word,
   behind "Read the release" under the checkbox (`RELEASE` in `join/index.html`). Left out: the paper form's sign-and-mail block.
-- [x] (Done 2026-12-08 in `release/`, all fields.) ~~**Ask Bill:** her paper release also asks for an **emergency contact + phone**, a **best phone number**, and an
+- [x] (Done 2026-12-08 in `join/`, all fields.) ~~**Ask Bill:** her paper release also asks for an **emergency contact + phone**, a **best phone number**, and an
   **initial agreeing the class may be recorded and shared** among participants. The sign-up form only has name and email.
   Add these fields (all, some, or as a separate optional box)? Recording consent is a separate yes/no, not part of the release checkbox.
 - [ ] Ask Mary Jo: her release says "on the party of" (probably "on the part of"); fix the typo or keep it as written?
 - [ ] Ask Mary Jo: should the sign-up page mention her "2 free classes" offer before people pay?
 - [ ] For real: Stripe Checkout + webhook in the real-site build (Phase 3). The webhook sends the release-record
   email to Bill + `healthystepswithmjb@gmail.com` (Reply-To = student) and a receipt + release copy to the student
-  (Phase 6 chunks 2–3, text in `release/` `emailToMaryJo()`). Zoom link: Mary Jo replies, or auto (Phase 5 question).
+  (Phase 6 chunks 2–3, text in `join/` `emailToMaryJo()`). Zoom link: Mary Jo replies, or auto (Phase 5 question).
 
 ## Phase 5: Mary Jo's notes from the 2026-12-04 meeting
 Her direction: the website is **about Zoom**. CARD (Chico Rec) and Enloe run the in-person classes and their
@@ -183,15 +183,15 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
   `mjbrown3355` one is still unconfirmed). Student gets a copy.
 - [x] Yes, this is the Zoom card's button: "Get a Zoom invite" → form → Mary Jo replies with the link. That answers
   Phase 5's "who sends the Zoom link": **she does, by replying.**
-- [x] Schedule's Zoom **Join** buttons and "Join every class, $50 a month" → `release/` too (Bill, 2026-12-08; done).
+- [x] Schedule's Zoom **Join** buttons and "Join every class, $50 a month" → `join/` too (Bill, 2026-12-08; done).
   The pick rides along as `?date=` / `?plan=monthly`: "You picked: …" on the form, "Picked: …" in the email.
   `join/` (Stripe demo) is now unlinked from the site but still live at its URL.
 - [x] **Demo shows a pretend payment step** (Bill, 2026-12-08): "the demo can stay abstract, it doesn't have to touch
-  Stripe; the real site will." `release/` is now details → practice checkout → "You're in!" and replaces `join/` on the site.
+  Stripe; the real site will." The new page (then `release/`, now `join/`) is details → practice checkout → "You're in!" and replaced the old `join/`.
 - [x] Deleted `public/healthysteps/join/` (Bill, 2026-12-08).
 
 **Chunks, one at a time:**
-1. [x] **The form page** `public/healthysteps/release/` (done 2026-12-08, see DESIGN.md): same tokens and card/button families, the `RELEASE` text
+1. [x] **The form page** `public/healthysteps/join/` (built as `release/`) (done 2026-12-08, see DESIGN.md): same tokens and card/button families, the `RELEASE` text
    (move it into `schedule.js` or a shared file so `join/` and this page show the same text), release version label
    (`RELEASE_VERSION`). Practice mode first: tapping Send shows what the email would say, sends nothing.
    Check at 375px in headless Chrome.
@@ -210,6 +210,9 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-08 (rename)**: Bill: the sign-up should live at `join/`, not `release/`. Moved `public/healthysteps/release/`
+  → `join/`, updated the schedule's Join links and comments, and added `public/_redirects` so the old `release/` URL
+  (already pushed) 301s to `join/` with its `?date=`/`?plan=` intact. Older log entries say `release/`.
 - **2026-12-08 (wrap)**: Session closed. Nothing in flight; tree clean. No test suite (static). Final check: `schedule.js`
   in node; one-pager, `edit/`, `release/` load at 375px in headless Chrome with no errors or sideways scroll; `join/` 404s
   locally as intended. Decided today: release record = email to Mary Jo (Phase 6); demo has a practice checkout;
