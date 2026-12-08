@@ -11,7 +11,7 @@
   (`RELEASE`), its version (`RELEASE_VERSION`, bump it when the text changes) and `releaseHTML()`, used by both
   `join/` and `release/`.
 - `public/healthysteps/edit/` — editing-screens mockup. `public/healthysteps/join/` — sign-up and pay mockup
-  (the Stripe demo, tabled 2026-12-08). `public/healthysteps/release/` — release form / Zoom invite request.
+  (older sign-up demo, no longer linked). `public/healthysteps/release/` — the Zoom sign-up: release, practice checkout, "You're in".
 - `public/healthysteps/img/` — resized copies of photos from her site (committed; repo is private). Originals live under
   `https://healthysteps-maryjo.com/wp-content/uploads/`:
 
@@ -147,29 +147,34 @@ strip says no money changes hands and no email is sent. Two screens:
 - Checked at 375px in headless Chrome, light and dark: no sideways scroll, no console errors, both
   plans, the error path, an old date link, and editor edits flowing through.
 
-## Release form + Zoom invite (`public/healthysteps/release/`, built 2026-12-08)
-Decided 2026-12-08 (BACKLOG Phase 6): the release record is an email to Mary Jo, not a database. The Zoom class
-card's button is now **"Get a Zoom invite"** and opens this page (it used to be a `mailto:`). Students agree to the
-release and ask for the invite in one step; Mary Jo replies to the email with the Zoom link.
-- **One form, three cards** (same card, radio-card and field families as `join/`): *About you* (name, email,
-  best phone, optional) · *Emergency contact* (name and phone, both required) · *Is it OK to record the class?*
-  (Yes / No as stacked radio cards, required; the Zoom card already says "Missed one? Ask for the recording").
-  Then the release checkbox with "Read the release" opening the shared text, and **Send to Mary Jo**.
-- The Class schedule's **Join** buttons (per date, and "Join every class, $50 a month") open this page too, with
-  `?date=YYYY-MM-DD` or `?plan=monthly`. The form shows "You picked: Just Thu, Dec 10, $12" and the email gets a
-  "Picked:" line. A date that isn't an upcoming Zoom class is ignored. `join/` is no longer linked from the site.
-- Phone numbers need 10+ digits (area code). Problems show in the same pink box as `join/`; focus moves there
-  and everything typed is kept. A fieldset legend can't sit inside a bordered fieldset cleanly, so the recording
-  question is a plain fieldset inside a `.card` div.
-- **Thank-you screen:** "Thank you, <first name>!", "Mary Jo will email your Zoom link to <email>", "We also
-  emailed you a copy of the release", her phone. Practice copy adds a card showing **the exact email Mary Jo
-  would get**: subject "Zoom invite request + release: <name>", then name, email, phone, emergency contact,
-  recording yes/no, the time they agreed (Pacific) and the release version, ending "Reply to this email to
-  send <name> the Zoom link." The Worker (chunk 2) sends this same text, with Reply-To set to the student.
-- **Recipients (real version):** Bill's inbox and `healthystepswithmjb@gmail.com` (Bill, 2026-12-08), set as a
-  Worker secret `RELEASE_TO`, never in `public/`. The student gets a copy with the full release text.
-- Checked at 375px in headless Chrome, light and dark: no sideways scroll, nothing under 56px or 18px, no
-  console errors; empty submit, short phone, filled form, release text, `join/` still shows the shared text.
+## Zoom sign-up with release and practice checkout (`public/healthysteps/release/`, built 2026-12-08)
+Decided 2026-12-08 (BACKLOG Phase 6): the release record is an email to Mary Jo, not a database. Bill then asked
+for the demo to also *show* a payment step (dummy only, no Stripe calls), so this page is now the whole Zoom
+sign-up and replaces `join/` on the site. The Zoom card's button ("Join the Zoom class"), the schedule's per-date
+**Join** buttons (`?date=YYYY-MM-DD`) and "Join every class, $50 a month" (`?plan=monthly`) all open it.
+Three screens:
+1. **Details:** "What would you like?" radio cards ($12 for the picked/next date, or $50 a month; a stale `?date`
+   falls back to the next class with a note) · *About you* (name, email, best phone, optional) · *Emergency
+   contact* (name and phone, required) · *Is it OK to record the class?* (Yes / No stacked radio cards, required)
+   · release checkbox with "Read the release" · **Next: pay**. Phones need 10+ digits. Problems show in the same
+   pink box as `join/`, focus moves there, everything typed is kept. The recording question is a plain fieldset
+   inside a `.card` div (a legend can't sit cleanly inside a bordered fieldset).
+2. **Pay $12 / Pay $50 a month** (stands in for Stripe's page): summary card (class, when, for), a dashed
+   "Practice only" box with **fake card fields**: fixed values (4242…, 12 / 34, 123) rendered as text styled like
+   inputs (`.fake-input`: dashed border, band background, muted text). They're deliberately not inputs, so nobody
+   types a real card into a public page. "Change my details" goes back with everything kept. **Pay** button.
+3. **You're in, <first name>!** summary (class, when, paid), "Mary Jo will email your Zoom link to <email>",
+   "We also emailed you a receipt and a copy of the release." Practice copy adds a card showing **the exact
+   email Mary Jo would get**: subject "New Zoom student + release: <name>", then name, email, phone, what they
+   signed up for, paid, emergency contact, recording yes/no, time agreed (Pacific), release version, and "Reply
+   to this email to send <name> the Zoom link."
+- **Real version:** screen 2 is Stripe Checkout; Stripe's webhook triggers the email to Mary Jo (Reply-To = the
+  student) and a copy to the student. Recipients: Bill's inbox and `healthystepswithmjb@gmail.com` (Bill,
+  2026-12-08), as a server secret, never in `public/`. Whether Mary Jo replies with the link or it's sent
+  automatically is still open (Phase 5).
+- Pattern notes: `.pill` gets `align-self: flex-start` on this page so tags don't stretch in flex columns.
+- Checked at 375px in headless Chrome, light and dark: no sideways scroll, nothing under 56px or 18px, no console
+  errors; both plans, empty submit, short phone, back-and-forth keeps values, stale date, no inputs on the pay screen.
 
 ## Payments and sign-up (decided 2026-12-02; demo built, real version not built)
 **Keep Stripe.** At her volume (1 monthly student at $50, occasional $12 drop-ins) Stripe costs about

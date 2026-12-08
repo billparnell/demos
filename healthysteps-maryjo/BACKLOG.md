@@ -1,8 +1,9 @@
 # Healthy Steps demo — backlog
 
 ## Where we are (2026-12-08)
-- **Release form built (2026-12-08):** `public/healthysteps/release/`, practice copy (sends nothing; shows the email
-  Mary Jo would get). The one-pager's Zoom button is now "Get a Zoom invite" and opens it. **Next: Phase 6 chunk 2**,
+- **Zoom sign-up built (2026-12-08):** `public/healthysteps/release/`: class choice + details + emergency contact +
+  recording yes/no + release → pretend checkout (fake card shown as text) → "You're in!" with the email Mary Jo
+  would get. Every Zoom button on the one-pager opens it. Practice copy: nothing sent or charged. **Next: Phase 6 chunk 2**,
   the Worker that actually sends the email; Bill will need to set three secrets in Cloudflare (steps then).
   Test-mode Stripe checkout is tabled.
 - **Release text is in (2026-12-06):** Mary Jo's real "Participant Zoom/class Release form" replaced the placeholder
@@ -181,8 +182,9 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 - [x] Schedule's Zoom **Join** buttons and "Join every class, $50 a month" → `release/` too (Bill, 2026-12-08; done).
   The pick rides along as `?date=` / `?plan=monthly`: "You picked: …" on the form, "Picked: …" in the email.
   `join/` (Stripe demo) is now unlinked from the site but still live at its URL.
-- [ ] Ask Mary Jo: payment. With the invite by email, how do new students pay: she tells them in her reply (check,
-  her current WooCommerce link)? Should the form or thank-you screen say anything about cost or her 2 free classes?
+- [x] **Demo shows a pretend payment step** (Bill, 2026-12-08): "the demo can stay abstract, it doesn't have to touch
+  Stripe; the real site will." `release/` is now details → practice checkout → "You're in!" and replaces `join/` on the site.
+- [ ] **Ask Bill:** delete `public/healthysteps/join/` now that nothing links to it? (Still live at its URL.)
 
 **Chunks, one at a time:**
 1. [x] **The form page** `public/healthysteps/release/` (done 2026-12-08, see DESIGN.md): same tokens and card/button families, the `RELEASE` text
@@ -202,6 +204,9 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-08 (practice checkout)**: Bill wants the demo to show a dummy payment step. Added class choice and a
+  pretend checkout screen to `release/`; Zoom card button → "Join the Zoom class". Checked at 375px, light and dark,
+  no errors. Fixed the "Practice only" tag wrapping onto two lines.
 - **2026-12-08 (Join buttons)**: Schedule Join buttons now open `release/` with the date or monthly pick carried into
   the form and email; a stale date is ignored. Checked at 375px, no errors.
 - **2026-12-08 (later)**: Built Phase 6 chunk 1: `release/` (all of her paper form's fields, recording yes/no,

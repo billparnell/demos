@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Get a Zoom invite — Healthy Steps</title>
+<title>Join a Zoom class — Healthy Steps</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Lexend:wght@400;500;600&display=swap">
 <style>
-/* Release form + Zoom invite request (BACKLOG Phase 6). One form: name, email, phone, emergency contact,
-   recording yes/no, release checkbox, Send. On the real site, Send emails Mary Jo (and a copy to the student)
-   through a Cloudflare Worker + Resend. Practice copy: Send shows the email instead of sending it.
+/* Zoom sign-up: class choice, details, emergency contact, recording yes/no, release → pretend checkout →
+   "You're in!" (BACKLOG Phase 6). On the real site, checkout is Stripe's page, and afterwards Mary Jo gets an
+   email with everything (the release record) and the student gets a copy. Practice copy: nothing is sent or charged.
    Same tokens, button, pill and card families as ../index.html, ../edit/ and ../join/. */
 :root {
   --bg: #F6FAF8; --band: #E6F2EF; --card: #FFFFFF; --ink: #15302D; --muted: #4A6461;
@@ -105,14 +105,20 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
 @media (max-width: 420px) { .summary dl { grid-template-columns: 1fr; gap: 0; } .summary dd { margin-bottom: 8px; } }
 
 /* Yes / No answer: the same big radio cards as join/, stacked */
-.choices .choice { align-items: center; }
+.choices .choice:not(:has(span span)) { align-items: center; }
 .choices.invalid .choice { border-color: var(--rose); }
 .group { display: flex; flex-direction: column; gap: 14px; }
+.linklike { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: 18px; color: var(--teal); cursor: pointer; }
+/* Pretend card fields on the practice checkout: text styled like an input, not an input (nobody types a real card) */
+.pill { align-self: flex-start; } /* in flex columns, a tag stays tag-sized */
+.fake-label { font-weight: 600; }
+.fake-input { display: flex; align-items: center; min-height: 56px; padding: 10px 14px; border: 2px dashed var(--line); border-radius: 14px; background: var(--band); color: var(--muted); font-variant-numeric: tabular-nums; }
+.fake-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .email-preview { font-size: 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-family: var(--font-body); }
 </style>
 </head>
 <body>
-<div class="demo-strip"><div class="wrap">Practice copy. Nothing is sent.</div></div>
+<div class="demo-strip"><div class="wrap">Practice copy. No money changes hands and no email is sent.</div></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">♥</span>Healthy Steps</a>
@@ -127,23 +133,32 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
 <script>
 (function () {
   "use strict";
+  /* Three screens: 1. pick a class + details + release → 2. pretend checkout → 3. "You're in!"
+     On the real site, screen 2 is Stripe's own payment page and screen 3 is where Stripe sends them back. */
   var D = window.HSData, app = document.getElementById("app");
   var st = D.load(), esc = D.esc, zoom = D.zoomClass(st);
   var phone = st.contact.phone, tel = D.telHref(phone);
   var callLink = document.getElementById("top-call");
   callLink.href = tel; callLink.textContent = "Call " + phone;
 
-  var form = { name: "", email: "", phone: "", ecName: "", ecPhone: "", record: "", agree: false };
-  // The schedule's Join buttons send ?date=YYYY-MM-DD or ?plan=monthly. Carry that choice into the email.
-  // A date that isn't an upcoming Zoom class (old link, typo) is ignored.
+  // The schedule's Join buttons send ?date=YYYY-MM-DD or ?plan=monthly. A date that isn't an
+  // upcoming Zoom class (old link, typo) falls back to the next class, with a note.
   var q = new URLSearchParams(location.search);
-  var wants = q.get("plan") === "monthly" ? "Every class, $50 a month"
-    : (D.zoomDates(st, 6).indexOf(q.get("date")) >= 0 ? "Just " + D.nice(q.get("date")) + ", $12" : "");
-  var sentAt = null;
+  var dates = D.zoomDates(st, 6);
+  var asked = q.get("date") || "";
+  var date = dates.indexOf(asked) >= 0 ? asked : dates[0];
+  var missed = asked && asked !== date;
+  var PRICE = { once: 12, monthly: 50 };
+  var form = { plan: q.get("plan") === "monthly" ? "monthly" : "once",
+    name: "", email: "", phone: "", ecName: "", ecPhone: "", record: "", agree: false };
+  var paidAt = null;
 
   function callHTML() { return '<a class="tel" href="' + esc(tel) + '">' + esc(phone) + "</a>"; }
   function digits(s) { return String(s).replace(/\D/g, "").length; }
   function bad(problems, field) { return problems && problems.fields.indexOf(field) >= 0 ? ' aria-invalid="true"' : ""; }
+  function price() { return "$" + PRICE[form.plan] + (form.plan === "monthly" ? " a month" : ""); }
+  function planText() { return form.plan === "monthly" ? "Every class, $50 a month" : "Just " + D.nice(date) + ", $12"; }
+  function whenText() { return form.plan === "monthly" ? "Every Tuesday and Thursday, " + D.ZOOM_TIME : D.nice(date) + ", " + D.ZOOM_TIME; }
   function input(id, label, type, auto, hint, problems) {
     return '<div class="field"><label for="' + id + '">' + label + "</label>" +
       (hint ? '<span class="hint" id="' + id + '-hint">' + hint + "</span>" : "") +
@@ -151,24 +166,34 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
       (type === "tel" ? ' inputmode="tel"' : type === "email" ? ' inputmode="email"' : "") +
       (hint ? ' aria-describedby="' + id + '-hint"' : "") + ' value="' + esc(form[id]) + '"' + bad(problems, id) + "></div>";
   }
-  function yesno(value, label) {
-    return '<label class="card choice"><input type="radio" name="record" value="' + value + '"' + (form.record === value ? " checked" : "") + ">" +
-      "<strong>" + label + "</strong></label>";
+  function radio(name, value, title, sub) {
+    return '<label class="card choice"><input type="radio" name="' + name + '" value="' + value + '"' + (form[name] === value ? " checked" : "") + ">" +
+      "<span><strong>" + title + "</strong>" + (sub ? "<span>" + sub + "</span>" : "") + "</span></label>";
   }
 
-  function page(problems) {
-    return '<form class="stack" id="f" novalidate>' +
-      '<a class="crumb" href="../#classes">Back to the website</a>' +
-      "<h1>Get a Zoom invite</h1>" +
-      "<p>Fill this in once. Mary Jo will email you the link to her Zoom classes" +
-      (zoom ? ", " + esc(zoom.when) : "") + ".</p>" +
-      (wants ? '<p class="note">You picked: <strong>' + esc(wants) + "</strong></p>" : "") +
+  function closed() {
+    return '<div class="stack"><a class="crumb" href="../">Back to the website</a>' +
+      "<h1>Zoom classes aren’t open for sign-up right now</h1>" +
+      "<p>Please call Mary Jo at " + callHTML() + ". She’ll tell you when the next class is.</p></div>";
+  }
+
+  /* Screen 1 */
+  function details(problems) {
+    return '<form class="stack" id="f" data-step="details" novalidate>' +
+      '<a class="crumb" href="../#schedule">Back to the schedule</a>' +
+      "<h1>Join the Zoom class</h1>" +
+      (missed ? '<p class="note">There’s no class on that date. The next one is ' + esc(D.nice(date)) + ".</p>" : "") +
       (problems ? '<div class="problems" role="alert" tabindex="-1" id="problems"><strong>Almost there. Please fix:</strong><ul>' +
         problems.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" : "") +
 
+      '<fieldset class="choices"><legend>What would you like?</legend>' +
+      radio("plan", "once", "Just this class, $12", esc(D.nice(date)) + ", " + esc(D.ZOOM_TIME)) +
+      radio("plan", "monthly", "Every class, $50 a month", "Tuesdays and Thursdays, " + esc(D.ZOOM_TIME) + ". No booking needed.") +
+      "</fieldset>" +
+
       '<div class="card group"><h2>About you</h2>' +
       input("name", "Your name", "text", "name", "", problems) +
-      input("email", "Your email", "email", "email", "Mary Jo will send the Zoom link here.", problems) +
+      input("email", "Your email", "email", "email", "Your Zoom link comes to this email.", problems) +
       input("phone", "Best phone number (optional)", "tel", "tel", "", problems) +
       "</div>" +
 
@@ -180,50 +205,81 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
 
       '<div class="card"><fieldset class="group" aria-describedby="record-hint"><legend>Is it OK to record the class?</legend>' +
       '<p class="hint" id="record-hint">Sometimes a class is recorded and shared with the other students in the class.</p>' +
-      '<div class="choices' + (bad(problems, "record") ? " invalid" : "") + '">' + yesno("Yes", "Yes, that’s OK") + yesno("No", "No, please don’t") + "</div>" +
+      '<div class="choices' + (bad(problems, "record") ? " invalid" : "") + '">' + radio("record", "Yes", "Yes, that’s OK") + radio("record", "No", "No, please don’t") + "</div>" +
       "</fieldset></div>" +
 
       '<div><label class="check"><input type="checkbox" name="agree" id="agree"' + (form.agree ? " checked" : "") + bad(problems, "agree") + "> <span>I’ve read and agree to the release.</span></label>" +
       '<details><summary>Read the release</summary><div class="body stack">' + D.releaseHTML() + "</div></details></div>" +
 
-      '<button class="btn btn-sun btn-block" type="submit">Send to Mary Jo</button>' +
-      '<p class="muted">Rather do this over the phone? Call Mary Jo at ' + callHTML() + ".</p>" +
+      '<button class="btn btn-sun btn-block" type="submit">Next: pay</button>' +
+      '<p class="muted">Rather pay by check or over the phone? Call Mary Jo at ' + callHTML() + ".</p>" +
       "</form>";
   }
 
-  /* The email Mary Jo gets. The real Worker (Phase 6, chunk 2) sends this same text, with Reply-To
-     set to the student so she can just hit Reply with the Zoom link. */
+  /* Screen 2: stands in for Stripe's payment page. The card details are fixed practice values shown as
+     text, not inputs: on a public page people would type real card numbers into real-looking fields. */
+  function pay() {
+    return '<form class="stack" id="f" data-step="pay" novalidate>' +
+      '<button class="crumb linklike" type="button" id="back">Change my details</button>' +
+      "<h1>Pay " + esc(price()) + "</h1>" +
+      '<div class="card summary"><dl>' +
+      "<dt>Class</dt><dd>" + esc(zoom.name) + "</dd>" +
+      "<dt>When</dt><dd>" + esc(whenText()) + "</dd>" +
+      "<dt>For</dt><dd>" + esc(form.name) + "</dd>" +
+      "</dl></div>" +
+      '<div class="card pay-box"><span class="pill">Practice only</span>' +
+      "<h2>Card details</h2>" +
+      '<p class="hint">No money changes hands. On the real site, this is a secure payment page where you type your card. For practice, it’s filled in for you.</p>' +
+      fake("Card number", "4242 4242 4242 4242") +
+      '<div class="fake-row">' + fake("Expires", "12 / 34") + fake("Security code", "123") + "</div>" +
+      "</div>" +
+      '<button class="btn btn-sun btn-block" type="submit">Pay ' + esc(price()) + "</button>" +
+      '<p class="muted">Rather pay by check or over the phone? Call Mary Jo at ' + callHTML() + ".</p>" +
+      "</form>";
+  }
+  function fake(label, value) {
+    return '<div class="field"><span class="fake-label">' + label + '</span><span class="fake-input">' + value + "</span></div>";
+  }
+
+  /* The email Mary Jo gets. The real version sends this same text, with Reply-To set to the student. */
   function stamp(d) {
     return d.toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "long", month: "long", day: "numeric",
       year: "numeric", hour: "numeric", minute: "2-digit" }) + " (Pacific)";
   }
   function emailToMaryJo() {
     return {
-      subject: "Zoom invite request + release: " + form.name,
-      body: form.name + " agreed to the release and would like a Zoom invite.\n\n" +
+      subject: "New Zoom student + release: " + form.name,
+      body: form.name + " signed up, paid online and agreed to the release.\n\n" +
         "Name: " + form.name + "\n" +
         "Email: " + form.email + "\n" +
-        (wants ? "Picked: " + wants + "\n" : "") +
         "Phone: " + (form.phone || "(not given)") + "\n" +
+        "Signed up for: " + planText() + "\n" +
+        "Paid: " + price() + " by card\n" +
         "Emergency contact: " + form.ecName + ", " + form.ecPhone + "\n" +
         "OK to record the class: " + form.record + "\n" +
-        "Agreed to the release: " + stamp(sentAt) + "\n" +
+        "Agreed to the release: " + stamp(paidAt) + "\n" +
         "Release version: " + D.RELEASE_VERSION + "\n\n" +
         "Reply to this email to send " + form.name + " the Zoom link."
     };
   }
 
+  /* Screen 3 */
   function done() {
     var m = emailToMaryJo();
     return '<div class="stack">' +
-      "<h1>Thank you, " + esc(form.name.split(/\s+/)[0]) + "!</h1>" +
+      "<h1>You’re in, " + esc(form.name.split(/\s+/)[0]) + "!</h1>" +
+      '<div class="card summary"><dl>' +
+      "<dt>Class</dt><dd>" + esc(zoom.name) + "</dd>" +
+      "<dt>When</dt><dd>" + esc(whenText()) + "</dd>" +
+      "<dt>Paid</dt><dd>" + esc(price()) + "</dd>" +
+      "</dl></div>" +
       '<p class="saved" role="status">Mary Jo will email your Zoom link to <strong>' + esc(form.email) + "</strong>. Check your inbox (and spam).</p>" +
-      "<p>We also emailed you a copy of the release you agreed to.</p>" +
+      "<p>We also emailed you a receipt and a copy of the release you agreed to.</p>" +
       "<p>Questions? Call Mary Jo at " + callHTML() + ".</p>" +
       '<div><a class="btn btn-line" href="../">Back to the website</a></div>' +
       '<div class="card stack"><span class="pill">Practice copy</span>' +
-      "<h2>Nothing was sent. On the real site, Mary Jo gets this email:</h2>" +
-      '<p><strong>Subject:</strong> ' + esc(m.subject) + "</p>" +
+      "<h2>Nothing was sent or charged. On the real site, Mary Jo gets this email:</h2>" +
+      "<p><strong>Subject:</strong> " + esc(m.subject) + "</p>" +
       '<pre class="email-preview">' + esc(m.body) + "</pre></div>" +
       "</div>";
   }
@@ -236,9 +292,15 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
     if (el) el.focus();
   }
 
+  app.addEventListener("click", function (e) {
+    if (e.target.id === "back") show(details(null), "h1");
+  });
   app.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = e.target;
+    if (f.dataset.step === "pay") { paidAt = new Date(); show(done(), "h1"); return; }
+
+    form.plan = f.querySelector('input[name="plan"]:checked').value;
     ["name", "email", "phone", "ecName", "ecPhone"].forEach(function (k) { form[k] = f[k].value.trim(); });
     var r = f.querySelector('input[name="record"]:checked'); form.record = r ? r.value : "";
     form.agree = f.agree.checked;
@@ -251,13 +313,12 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
     if (digits(form.ecPhone) < 10) { p.push(form.ecPhone ? "Check your emergency contact’s phone number. It needs the area code." : "Type your emergency contact’s phone number."); fields.push("ecPhone"); }
     if (!form.record) { p.push("Answer whether it’s OK to record the class."); fields.push("record"); }
     if (!form.agree) { p.push("Tick the box to agree to the release."); fields.push("agree"); }
-    if (p.length) { p.fields = fields; show(page(p), "#problems"); return; }
-
-    sentAt = new Date();
-    show(done(), "h1");
+    if (p.length) { p.fields = fields; show(details(p), "#problems"); return; }
+    show(pay(), "h1");
   });
 
-  show(page(null));
+  if (!zoom || !dates.length) show(closed());
+  else show(details(null));
 })();
 </script>
 </body>
