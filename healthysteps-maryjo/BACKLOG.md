@@ -17,9 +17,8 @@
   running `schedule.js` in node with a stub `localStorage`.
 - **Bill's side:**
   1. Push `main` (release text, plus the 2026-12-04 text edits and anything earlier that's still unpushed).
-  2. **Decide:** add her paper release's extra fields to the sign-up form? Emergency contact + phone, best phone
-     number, and a recording-consent checkbox (Phase 4, "Ask Bill"). Claude suggested emergency contact + phone
-     required and recording consent as its own checkbox.
+  2. ~~Decide on the release's extra fields~~: done 2026-12-08, all added in `release/`. Send Mary Jo
+     https://demos.parnellprojects.com/healthysteps/release/ once pushed.
   3. Ask Mary Jo: "on the party of" in her release, fix to "part of"?; plus the Phase 5 questions: bio cut off at
      "Key Points" (and OK with third person?); Balance with a Beat still free, and the full venue name; Move and
      Thrive copy no longer mentions cancer, on purpose?; who emails the Zoom link; what "gentle exercise to music"
@@ -27,8 +26,7 @@
   4. Still open from before: the phone/email anti-scrape decision (Phase 2).
 - **Contract scan** is local only at `healthysteps-maryjo/reference/` (gitignored). The summary is in DESIGN.md.
   Her release PDF is only in Bill's Downloads (`releaseoriginal.docx.pdf`); the text lives in `schedule.js` (`RELEASE`).
-- **Next task for a session:** Phase 5 step 1 (make the schedule Zoom-only). It's ready to build, ~1 hr. If Bill has
-  decided on the release fields, do those first (small). After that, `/brainstorm` the Django decision (Phase 3) with
+- **Next task for a session:** Phase 5 step 1 (make the schedule Zoom-only). It's ready to build, ~1 hr. After that, `/brainstorm` the Django decision (Phase 3) with
   Phase 5's announcements, release record and Facebook import as the driving features.
 
 ## Phase 1: Demo
@@ -108,7 +106,7 @@ an option.
 - [ ] Bill: push, review on the iPhone, then send to Mary Jo
 - [x] Release wording (2026-12-06): Mary Jo's "Participant Zoom/class Release form" PDF is in `join/` word for word,
   behind "Read the release" under the checkbox (`RELEASE` in `join/index.html`). Left out: the paper form's sign-and-mail block.
-- [ ] **Ask Bill:** her paper release also asks for an **emergency contact + phone**, a **best phone number**, and an
+- [x] (Done 2026-12-08 in `release/`, all fields.) ~~**Ask Bill:** her paper release also asks for an **emergency contact + phone**, a **best phone number**, and an
   **initial agreeing the class may be recorded and shared** among participants. The sign-up form only has name and email.
   Add these fields (all, some, or as a separate optional box)? Recording consent is a separate yes/no, not part of the release checkbox.
 - [ ] Ask Mary Jo: her release says "on the party of" (probably "on the part of"); fix the typo or keep it as written?
