@@ -3,9 +3,8 @@
 ## Where we are (2026-12-08)
 - **Zoom sign-up built (2026-12-08):** `public/healthysteps/release/`: class choice + details + emergency contact +
   recording yes/no + release → pretend checkout (fake card shown as text) → "You're in!" with the email Mary Jo
-  would get. Every Zoom button on the one-pager opens it. Practice copy: nothing sent or charged. **Next: Phase 6 chunk 2**,
-  the Worker that actually sends the email; Bill will need to set three secrets in Cloudflare (steps then).
-  Test-mode Stripe checkout is tabled.
+  would get. Every Zoom button on the one-pager opens it. Practice copy: nothing sent or charged. Real email sending
+  is **parked until the real site** (Bill, 2026-12-08). Test-mode Stripe checkout is tabled. The old `join/` page is deleted.
 - **Release text is in (2026-12-06):** Mary Jo's real "Participant Zoom/class Release form" replaced the placeholder
   under the release checkbox, word for word (now `RELEASE` in `public/healthysteps/schedule.js`). Checked at 375px.
 - **Mary Jo meeting (2026-12-04):** Bill met with her and she sent "edits for website.docx" (local only, in Bill's
@@ -114,7 +113,9 @@ an option.
   Add these fields (all, some, or as a separate optional box)? Recording consent is a separate yes/no, not part of the release checkbox.
 - [ ] Ask Mary Jo: her release says "on the party of" (probably "on the part of"); fix the typo or keep it as written?
 - [ ] Ask Mary Jo: should the sign-up page mention her "2 free classes" offer before people pay?
-- [ ] For real: Stripe Checkout + webhook in the Django build (Phase 3), Zoom link emailed by Resend
+- [ ] For real: Stripe Checkout + webhook in the real-site build (Phase 3). The webhook sends the release-record
+  email to Bill + `healthystepswithmjb@gmail.com` (Reply-To = student) and a receipt + release copy to the student
+  (Phase 6 chunks 2–3, text in `release/` `emailToMaryJo()`). Zoom link: Mary Jo replies, or auto (Phase 5 question).
 
 ## Phase 5: Mary Jo's notes from the 2026-12-04 meeting
 Her direction: the website is **about Zoom**. CARD (Chico Rec) and Enloe run the in-person classes and their
@@ -192,13 +193,13 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
    (move it into `schedule.js` or a shared file so `join/` and this page show the same text), release version label
    (`RELEASE_VERSION`). Practice mode first: tapping Send shows what the email would say, sends nothing.
    Check at 375px in headless Chrome.
-2. [ ] **On hold? (Claude suggested 2026-12-08, Bill hasn't answered):** now that the demo pretends to pay, build the
-   real sending only in the real site, where Stripe's payment confirmation triggers the email, so it isn't built
-   twice. If Bill agrees, fold chunks 2–3 into the Phase 3 real-site build. **The Worker script** (`wrangler.jsonc` gains a `main`; static files still served as now): `POST` handler that
+2. [ ] **Parked until the real site (Bill, 2026-12-08: "we don't need the release to actually send yet").** Build
+   the real sending once, in the real-site build (Phase 3), where Stripe's payment confirmation triggers the email.
+   The notes below still apply, whether it ends up a Worker or Django. **The Worker script** (`wrangler.jsonc` gains a `main`; static files still served as now): `POST` handler that
    checks the fields, then sends via Resend's HTTP API. Bot protection from day one: Cloudflare Turnstile (free),
    a hidden honeypot field, and a per-IP limit. Bill sets the Worker secrets in the Cloudflare dashboard
    (`RESEND_API_KEY`, `TURNSTILE_SECRET`, `RELEASE_TO`): numbered steps when we get there.
-3. [ ] Wire the page to the Worker, test end to end to Bill's inbox, then **`/security-review`** (public write
+3. [ ] (Also parked, with chunk 2.) Wire the page to the Worker, test end to end to Bill's inbox, then **`/security-review`** (public write
    endpoint) before Mary Jo's address goes in.
 
 ## Facebook photo options
@@ -207,6 +208,8 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-08 (sending parked)**: Bill agreed: the release email doesn't need to really send yet. Phase 6 chunks
+  2–3 parked and folded into the real-site build (Phase 3 / Phase 4 "For real").
 - **2026-12-08 (cleanup)**: Deleted the old `join/` page (Bill's OK); fixed comments and docs that pointed at it.
   Closed the Apple Pay wording task as moot.
 - **2026-12-08 (practice checkout)**: Bill wants the demo to show a dummy payment step. Added class choice and a
