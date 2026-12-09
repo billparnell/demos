@@ -1,7 +1,7 @@
 # Healthy Steps demo — backlog
 
-## Where we are (2026-12-08)
-- **Zoom sign-up built (2026-12-08):** `public/healthysteps/join/` (was `release/` until 2026-12-08): class choice + details + emergency contact +
+## Where we are (2026-12-09)
+- **Zoom sign-up built (2026-12-08):** `public/healthysteps/join/` (built as `release/`, renamed 2026-12-08; the old URL 301s here, checked live 2026-12-09): class choice + details + emergency contact +
   recording yes/no + release → pretend checkout (fake card shown as text) → "You're in!" with the email Mary Jo
   would get. Every Zoom button on the one-pager opens it. Practice copy: nothing sent or charged. Real email sending
   is **parked until the real site** (Bill, 2026-12-08). Test-mode Stripe checkout is tabled. The old `join/` page is deleted.
@@ -16,9 +16,9 @@
   run (see PLAYBOOK.md → "Verifying without the Chrome extension", including the new 500px-minimum gotcha) or
   running `schedule.js` in node with a stub `localStorage`.
 - **Bill's side:**
-  1. Push `main`: the 2026-12-08 commits still local (old `join/` deleted, docs, this handoff). The sign-up page
-     itself is already pushed (as `release/`; renamed to `join/` 2026-12-08, the old URL redirects). Before sending it to Mary Jo, consider `/code-review` on `join/` (built and checked
-     today, not code-reviewed).
+  1. Run `/code-review dc4e5be~1..HEAD` before sending the page to Mary Jo. Everything is already pushed, so a plain
+     `/code-review` finds nothing to review (that happened 2026-12-08). `dc4e5be` is the commit that first built the
+     page, so the range covers its whole build, the rename and the deleted old `join/`. Then push this wrap commit.
   2. ~~Decide on the release's extra fields~~: done 2026-12-08, all added in `join/`. Send Mary Jo
      https://demos.parnellprojects.com/healthysteps/join/ (practice copy: tap through, nothing is sent or charged).
      Ask her: are the fields right, and is the recording question's wording OK? ("Sometimes a class is recorded and
@@ -210,6 +210,10 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-09 (wrap)**: Nothing in flight; tree clean apart from this wrap commit. No test suite (static). Live check:
+  `release/?date=2026-12-10` → 301 → `join/?date=2026-12-10`, and `join/` returns 200. `/code-review` ran after the push
+  and found nothing to review (see Bill's side 1). Added the `_redirects` result to PLAYBOOK.md §9. Next task unchanged:
+  Phase 5 step 1.
 - **2026-12-08 (rename)**: Bill: the sign-up should live at `join/`, not `release/`. Moved `public/healthysteps/release/`
   → `join/`, updated the schedule's Join links and comments, and added `public/_redirects` so the old `release/` URL
   (already pushed) 301s to `join/` with its `?date=`/`?plan=` intact. Older log entries say `release/`.
