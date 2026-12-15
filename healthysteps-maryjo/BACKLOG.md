@@ -1,6 +1,14 @@
 # Healthy Steps demo — backlog
 
-## Where we are (2026-12-09)
+## Where we are (2026-12-15)
+- **Mary Jo's "Website changes" email (2026-12-14), done 2026-12-15:** hero label → "Gentle and safe exercise"
+  (and the Google description); removed the "What is Healthy Steps? / gift to a mom" section; the 4-point list now
+  has the heading "What this class is all about"; `join/` has a third choice "Just this class, FREE" (skips the
+  pretend checkout); the recording Yes/No is now her statement "This class is recorded and shared to other class
+  members only." Checked at 375px in headless Chrome. **Waiting on Mary Jo:** more detail on the free class (see
+  Phase 7); her rewritten release (her own name instead of "Healthy Steps"); her email and web address after she
+  meets her business mentor Ronn on Thu 2026-12-17. **Bill: no other Healthy Steps rebrand changes until she says
+  exactly what to change.**
 - **Zoom sign-up built (2026-12-08):** `public/healthysteps/join/` (built as `release/`, renamed 2026-12-08; the old URL 301s here, checked live 2026-12-09): class choice + details + emergency contact +
   recording yes/no + release → pretend checkout (fake card shown as text) → "You're in!" with the email Mary Jo
   would get. Every Zoom button on the one-pager opens it. Practice copy: nothing sent or charged. Real email sending
@@ -168,7 +176,7 @@ sign-ups, so the site only describes those classes and links out.
   real site, add a sign-up link field to the editor.
 
 **Parked (circle back later):**
-- [ ] **"Gentle exercise to music."** She doesn't want to show this. It's most likely the green label above the
+- [x] ~~**"Gentle exercise to music."**~~ Done 2026-12-15: she asked for "Gentle and safe exercise" (her 2026-12-14 email). She doesn't want to show this. It's most likely the green label above the
   main headline (`index.html` hero) and the page description Google shows (`<meta name="description">`); it's also the
   tagline in BRIEF.md. Ask her what she meant before changing it. May be tied to the rebrand.
 - [ ] **She may move away from the Healthy Steps name.** A big TBD. It would change the domain, title, logo and most
@@ -204,12 +212,35 @@ Small form → Cloudflare Worker → Resend email to Mary Jo + a copy to the stu
 3. [ ] (Also parked, with chunk 2.) Wire the page to the Worker, test end to end to Bill's inbox, then **`/security-review`** (public write
    endpoint) before Mary Jo's address goes in.
 
+## Phase 7: Mary Jo's "Website changes" email (2026-12-14)
+- [x] Hero label "Gentle exercise to music" → "Gentle and safe exercise" (also `<meta name="description">`).
+- [x] Delete the "What is Healthy Steps? / Exercise that started as a gift to a mom" block (founder story,
+  lymphatic breathing paragraph, gohealthysteps.com link).
+- [x] Keep the 4-point list, with the heading "What this class is all about".
+- [x] `join/`: recording Yes/No → statement "This class is recorded and shared to other class members only." (her
+  words, verbatim). No choice: she sends recordings to members who miss class.
+- [x] `join/`: add "Just this class, FREE" (Bill, 2026-12-15: placeholder wording "for now"; the student picks the
+  date first, the same way as for the $12 class). A free sign-up goes straight to "You're in!", so the release and email are still on
+  record.
+- [ ] **Waiting on Mary Jo: free-class details.** One free class or two (the Zoom card says "2 free classes")?
+  Should we check whether someone has had their free class already? Wording? Should the hero's "Try a free class" button
+  (now a mailto) open `join/` with FREE picked? (That would need a `?plan=free`; not built.)
+- [ ] **Waiting on Mary Jo: the release rewrite.** She'll take out the "Healthy Steps" wording and use her own name.
+  Leave `RELEASE` in `schedule.js` alone until she sends it; then bump `RELEASE_VERSION`.
+- [ ] **Waiting on Mary Jo (after Thu 2026-12-17, Ronn meeting): her email and web address.** Bill: no other
+  Healthy Steps rebrand changes until she gives explicit instructions.
+- [ ] Ask Mary Jo: "shared to other class members" or "shared with other class members"? Used her wording as written.
+
 ## Facebook photo options
 1. **She sends them** (text/email/shared Google Photos album). Fastest, best quality, no tech. Recommended for the demo.
 2. **Bill grabs them in his own browser** from her page's Photos tab (needs the Chrome extension connected). Fine for a demo; fbcdn URLs expire, so download and host copies.
 3. **Live feed on the real site**: Facebook Page Plugin embed (shows recent posts; heavy, cookie banner, looks like Facebook), or Graph API with a Page token she grants (auto-pulls photos; needs a Meta app + token refresh — overkill unless she posts constantly).
 
 ## Log
+- **2026-12-15**: Mary Jo's "Website changes" email (PDF in Bill's Downloads) → Phase 7. Made the five changes she
+  asked for (`index.html`, `join/`). Headless Chrome at 375px, light and dark: the free sign-up and the $50 sign-up both
+  work end to end, no sideways scroll, no small taps on `join/`, no errors. (On the one-pager, the header brand, header
+  phone and footer links measure under 56px; that was already the case and isn't from this change.) Release untouched.
 - **2026-12-09 (wrap)**: Nothing in flight; tree clean apart from this wrap commit. No test suite (static). Live check:
   `release/?date=2026-12-10` → 301 → `join/?date=2026-12-10`, and `join/` returns 200. `/code-review` ran after the push
   and found nothing to review (see Bill's side 1). Added the `_redirects` result to PLAYBOOK.md §9. Next task unchanged:

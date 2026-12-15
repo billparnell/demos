@@ -35,7 +35,8 @@ The homepage slider images are stock with text baked in; deliberately not used.
 
 ## Section order
 Demo strip → header (name + call) → hero → Classes (4 cards) → Class schedule (same band, no top
-padding, so it reads as part of Classes) → What is Healthy Steps →
+padding, so it reads as part of Classes) → What this class is all about (the 4-point list only; the Healthy Steps
+founder story and gohealthysteps.com link were removed at Mary Jo's request, 2026-12-14) →
 Meet Mary Jo → Kind words (4 quotes) → Recent photos (Facebook slot) → Contact (teal) → footer
 
 ## Copy decisions (2026-12-04, from Mary Jo's edits doc)
@@ -151,20 +152,22 @@ for the demo to also *show* a payment step (dummy only, no Stripe calls), so thi
 sign-up; the old `join/` page was deleted 2026-12-08. The Zoom card's button ("Join the Zoom class"), the schedule's per-date
 **Join** buttons (`?date=YYYY-MM-DD`) and "Join every class, $50 a month" (`?plan=monthly`) all open it.
 Three screens:
-1. **Details:** "What would you like?" radio cards ($12 for the picked/next date, or $50 a month; a stale `?date`
-   falls back to the next class with a note) · *About you* (name, email, best phone, optional) · *Emergency
-   contact* (name and phone, required) · *Is it OK to record the class?* (Yes / No stacked radio cards, required)
-   · release checkbox with "Read the release" · **Next: pay**. Phones need 10+ digits. Problems show in the same
-   pink box `join/` used, focus moves there, everything typed is kept. The recording question is a plain fieldset
-   inside a `.card` div (a legend can't sit cleanly inside a bordered fieldset).
+1. **Details:** "What would you like?" radio cards ($12 for the picked/next date, $50 a month, or "Just this class,
+   FREE" for the same date (added 2026-12-14); a stale `?date` falls back to the next class with a note) · *About you* (name, email, best phone, optional) · *Emergency
+   contact* (name and phone, required) · a plain `.note` statement, Mary Jo's words: "This class is recorded and
+   shared to other class members only." (2026-12-14: no choice, since she sends the recording to members who miss
+   class; this replaced a Yes/No question) · release checkbox with "Read the release" · **Next: pay** (says
+   **Sign up** when FREE is picked, and a free sign-up skips screen 2). Phones need 10+ digits. Problems show in the same
+   pink box `join/` used, focus moves there, everything typed is kept.
 2. **Pay $12 / Pay $50 a month** (stands in for Stripe's page): summary card (class, when, for), a dashed
    "Practice only" box with **fake card fields**: fixed values (4242…, 12 / 34, 123) rendered as text styled like
    inputs (`.fake-input`: dashed border, band background, muted text). They're deliberately not inputs, so nobody
    types a real card into a public page. "Change my details" goes back with everything kept. **Pay** button.
-3. **You're in, <first name>!** summary (class, when, paid), "Mary Jo will email your Zoom link to <email>",
+3. **You're in, <first name>!** summary (class, when, paid; "Cost: Free" for a free class, with no receipt line), "Mary Jo will email your Zoom link to <email>",
    "We also emailed you a receipt and a copy of the release." Practice copy adds a card showing **the exact
    email Mary Jo would get**: subject "New Zoom student + release: <name>", then name, email, phone, what they
-   signed up for, paid, emergency contact, recording yes/no, time agreed (Pacific), release version, and "Reply
+   signed up for, paid ("nothing (free class)" if free), emergency contact, a line saying they were told the class
+   is recorded, time agreed (Pacific), release version, and "Reply
    to this email to send <name> the Zoom link."
 - **Real version:** screen 2 is Stripe Checkout; Stripe's webhook triggers the email to Mary Jo (Reply-To = the
   student) and a copy to the student. Recipients: Bill's inbox and `healthystepswithmjb@gmail.com` (Bill,

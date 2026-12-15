@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Lexend:wght@400;500;600&display=swap">
 <style>
-/* Zoom sign-up: class choice, details, emergency contact, recording yes/no, release → pretend checkout →
-   "You're in!" (BACKLOG Phase 6). On the real site, checkout is Stripe's page, and afterwards Mary Jo gets an
+/* Zoom sign-up: class choice, details, emergency contact, recording notice, release → pretend checkout →
+   "You're in!" (BACKLOG Phase 6). A free class skips the checkout. On the real site, checkout is Stripe's page, and afterwards Mary Jo gets an
    email with everything (the release record) and the student gets a copy. Practice copy: nothing is sent or charged.
    Same tokens, button, pill and card families as ../index.html and ../edit/. */
 :root {
@@ -104,9 +104,6 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
 .summary dd { margin: 0; }
 @media (max-width: 420px) { .summary dl { grid-template-columns: 1fr; gap: 0; } .summary dd { margin-bottom: 8px; } }
 
-/* Yes / No answer: the same big radio cards as the class choice, stacked */
-.choices .choice:not(:has(span span)) { align-items: center; }
-.choices.invalid .choice { border-color: var(--rose); }
 .group { display: flex; flex-direction: column; gap: 14px; }
 .linklike { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: 18px; color: var(--teal); cursor: pointer; }
 /* Pretend card fields on the practice checkout: text styled like an input, not an input (nobody types a real card) */
@@ -134,6 +131,7 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
 (function () {
   "use strict";
   /* Three screens: 1. pick a class + details + release → 2. pretend checkout → 3. "You're in!"
+     A free class goes straight from 1 to 3 (still a release on record, no payment).
      On the real site, screen 2 is Stripe's own payment page and screen 3 is where Stripe sends them back. */
   var D = window.HSData, app = document.getElementById("app");
   var st = D.load(), esc = D.esc, zoom = D.zoomClass(st);
@@ -148,16 +146,19 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
   var asked = q.get("date") || "";
   var date = dates.indexOf(asked) >= 0 ? asked : dates[0];
   var missed = asked && asked !== date;
-  var PRICE = { once: 12, monthly: 50 };
+  var PRICE = { once: 12, monthly: 50, free: 0 };
   var form = { plan: q.get("plan") === "monthly" ? "monthly" : "once",
-    name: "", email: "", phone: "", ecName: "", ecPhone: "", record: "", agree: false };
-  var paidAt = null;
+    name: "", email: "", phone: "", ecName: "", ecPhone: "", agree: false };
+  var RECORDING = "This class is recorded and shared to other class members only."; // Mary Jo's words, 2026-12-14
+  var signedAt = null;
 
   function callHTML() { return '<a class="tel" href="' + esc(tel) + '">' + esc(phone) + "</a>"; }
   function digits(s) { return String(s).replace(/\D/g, "").length; }
   function bad(problems, field) { return problems && problems.fields.indexOf(field) >= 0 ? ' aria-invalid="true"' : ""; }
-  function price() { return "$" + PRICE[form.plan] + (form.plan === "monthly" ? " a month" : ""); }
-  function planText() { return form.plan === "monthly" ? "Every class, $50 a month" : "Just " + D.nice(date) + ", $12"; }
+  function isFree() { return form.plan === "free"; }
+  function price() { return isFree() ? "Free" : "$" + PRICE[form.plan] + (form.plan === "monthly" ? " a month" : ""); }
+  function planText() { return form.plan === "monthly" ? "Every class, $50 a month" : "Just " + D.nice(date) + (isFree() ? ", free" : ", $12"); }
+  function nextLabel() { return isFree() ? "Sign up" : "Next: pay"; }
   function whenText() { return form.plan === "monthly" ? "Every Tuesday and Thursday, " + D.ZOOM_TIME : D.nice(date) + ", " + D.ZOOM_TIME; }
   function input(id, label, type, auto, hint, problems) {
     return '<div class="field"><label for="' + id + '">' + label + "</label>" +
@@ -189,6 +190,7 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
       '<fieldset class="choices"><legend>What would you like?</legend>' +
       radio("plan", "once", "Just this class, $12", esc(D.nice(date)) + ", " + esc(D.ZOOM_TIME)) +
       radio("plan", "monthly", "Every class, $50 a month", "Tuesdays and Thursdays, " + esc(D.ZOOM_TIME) + ". No booking needed.") +
+      radio("plan", "free", "Just this class, FREE", esc(D.nice(date)) + ", " + esc(D.ZOOM_TIME)) +
       "</fieldset>" +
 
       '<div class="card group"><h2>About you</h2>' +
@@ -203,15 +205,12 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
       input("ecPhone", "Their phone number", "tel", "off", "", problems) +
       "</div>" +
 
-      '<div class="card"><fieldset class="group" aria-describedby="record-hint"><legend>Is it OK to record the class?</legend>' +
-      '<p class="hint" id="record-hint">Sometimes a class is recorded and shared with the other students in the class.</p>' +
-      '<div class="choices' + (bad(problems, "record") ? " invalid" : "") + '">' + radio("record", "Yes", "Yes, that’s OK") + radio("record", "No", "No, please don’t") + "</div>" +
-      "</fieldset></div>" +
+      '<p class="note">' + esc(RECORDING) + "</p>" +
 
       '<div><label class="check"><input type="checkbox" name="agree" id="agree"' + (form.agree ? " checked" : "") + bad(problems, "agree") + "> <span>I’ve read and agree to the release.</span></label>" +
       '<details><summary>Read the release</summary><div class="body stack">' + D.releaseHTML() + "</div></details></div>" +
 
-      '<button class="btn btn-sun btn-block" type="submit">Next: pay</button>' +
+      '<button class="btn btn-sun btn-block" type="submit" id="next">' + nextLabel() + "</button>" +
       '<p class="muted">Rather pay by check or over the phone? Call Mary Jo at ' + callHTML() + ".</p>" +
       "</form>";
   }
@@ -249,15 +248,15 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
   function emailToMaryJo() {
     return {
       subject: "New Zoom student + release: " + form.name,
-      body: form.name + " signed up, paid online and agreed to the release.\n\n" +
+      body: form.name + (isFree() ? " signed up for a free class" : " signed up, paid online") + " and agreed to the release.\n\n" +
         "Name: " + form.name + "\n" +
         "Email: " + form.email + "\n" +
         "Phone: " + (form.phone || "(not given)") + "\n" +
         "Signed up for: " + planText() + "\n" +
-        "Paid: " + price() + " by card\n" +
+        "Paid: " + (isFree() ? "nothing (free class)" : price() + " by card") + "\n" +
         "Emergency contact: " + form.ecName + ", " + form.ecPhone + "\n" +
-        "OK to record the class: " + form.record + "\n" +
-        "Agreed to the release: " + stamp(paidAt) + "\n" +
+        "Recording: told on the sign-up form that the class is recorded\n" +
+        "Agreed to the release: " + stamp(signedAt) + "\n" +
         "Release version: " + D.RELEASE_VERSION + "\n\n" +
         "Reply to this email to send " + form.name + " the Zoom link."
     };
@@ -271,14 +270,14 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
       '<div class="card summary"><dl>' +
       "<dt>Class</dt><dd>" + esc(zoom.name) + "</dd>" +
       "<dt>When</dt><dd>" + esc(whenText()) + "</dd>" +
-      "<dt>Paid</dt><dd>" + esc(price()) + "</dd>" +
+      (isFree() ? "<dt>Cost</dt><dd>Free</dd>" : "<dt>Paid</dt><dd>" + esc(price()) + "</dd>") +
       "</dl></div>" +
       '<p class="saved" role="status">Mary Jo will email your Zoom link to <strong>' + esc(form.email) + "</strong>. Check your inbox (and spam).</p>" +
-      "<p>We also emailed you a receipt and a copy of the release you agreed to.</p>" +
+      "<p>We also emailed you " + (isFree() ? "" : "a receipt and ") + "a copy of the release you agreed to.</p>" +
       "<p>Questions? Call Mary Jo at " + callHTML() + ".</p>" +
       '<div><a class="btn btn-line" href="../">Back to the website</a></div>' +
       '<div class="card stack"><span class="pill">Practice copy</span>' +
-      "<h2>Nothing was sent or charged. On the real site, Mary Jo gets this email:</h2>" +
+      "<h2>Nothing was sent" + (isFree() ? "" : " or charged") + ". On the real site, Mary Jo gets this email:</h2>" +
       "<p><strong>Subject:</strong> " + esc(m.subject) + "</p>" +
       '<pre class="email-preview">' + esc(m.body) + "</pre></div>" +
       "</div>";
@@ -295,14 +294,19 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
   app.addEventListener("click", function (e) {
     if (e.target.id === "back") show(details(null), "h1");
   });
+  // The submit button says "Sign up" for a free class (no payment screen) and "Next: pay" otherwise.
+  app.addEventListener("change", function (e) {
+    if (e.target.name !== "plan") return;
+    form.plan = e.target.value;
+    var b = document.getElementById("next"); if (b) b.textContent = nextLabel();
+  });
   app.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = e.target;
-    if (f.dataset.step === "pay") { paidAt = new Date(); show(done(), "h1"); return; }
+    if (f.dataset.step === "pay") { signedAt = new Date(); show(done(), "h1"); return; }
 
     form.plan = f.querySelector('input[name="plan"]:checked').value;
     ["name", "email", "phone", "ecName", "ecPhone"].forEach(function (k) { form[k] = f[k].value.trim(); });
-    var r = f.querySelector('input[name="record"]:checked'); form.record = r ? r.value : "";
     form.agree = f.agree.checked;
 
     var p = [], fields = [];
@@ -311,9 +315,9 @@ a.tel { display: inline-flex; align-items: center; min-height: 56px; font-weight
     if (form.phone && digits(form.phone) < 10) { p.push("Check your phone number. It needs the area code."); fields.push("phone"); }
     if (!form.ecName) { p.push("Type your emergency contact’s name."); fields.push("ecName"); }
     if (digits(form.ecPhone) < 10) { p.push(form.ecPhone ? "Check your emergency contact’s phone number. It needs the area code." : "Type your emergency contact’s phone number."); fields.push("ecPhone"); }
-    if (!form.record) { p.push("Answer whether it’s OK to record the class."); fields.push("record"); }
     if (!form.agree) { p.push("Tick the box to agree to the release."); fields.push("agree"); }
     if (p.length) { p.fields = fields; show(details(p), "#problems"); return; }
+    if (isFree()) { signedAt = new Date(); show(done(), "h1"); return; }
     show(pay(), "h1");
   });
 

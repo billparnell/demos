@@ -32,7 +32,8 @@ snapshot and has the stretched-photo bug fixed on 2026-11-24; don't share it.
 
 ## Open questions (ask Bill / Mary Jo)
 - **Mary Jo's 2026-12-04 notes:** announcements with dates, a release record, Facebook auto-import, how the Zoom
-  link gets sent, "gentle exercise to music," a possible rebrand. All tracked in BACKLOG.md Phase 5.
+  link gets sent, a possible rebrand. All tracked in BACKLOG.md Phase 5. Her 2026-12-14 email (free class, recording
+  statement, "Gentle and safe exercise") is BACKLOG Phase 7.
 - **Phone/email scraping** — Mary Jo worries the listed number invites spam. Options and advice in BACKLOG.md Phase 2.
 - **Facebook photos** — how do we get them? See options in BACKLOG.md.
 - **Two emails** on her site: `healthystepswithmjb@gmail.com` (class pages) and
